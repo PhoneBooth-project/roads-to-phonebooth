@@ -4,6 +4,7 @@
 //
 // This file is the frame loop and the list of parts. Each part builds its share of the model when it loads, so the
 // imports below are in the order the model is built: map, ground, street network, buildings, people, vehicles, trip, page.
+import { version } from "../package.json";
 import { guide, guideStep } from "./guide";
 import { errors, loading } from "./dom";
 import { city } from "./city";
@@ -110,6 +111,6 @@ loading.remove();
 requestAnimationFrame(frame);
 // runs the traffic and the walkers with no picture, for the collision check: demo.soak(600) = ten minutes
 function soak(seconds: number, dt = 0.05) { for (let i = 0; i < seconds / dt; i++) { simNow += dt * 1000; for (const a of actors) { if (a === trip.rider) continue; stepAuto(a, dt); traffic.walkSteps++; if (inBuilding(a.x, a.z) && !(nearSeg(a.x, a.z, 3, isWalk) && NS.d <= 1.6)) { traffic.inWall++; if (traffic.walls.length < 30) { const e = a.path && a.path[a.i]; traffic.walls.push([a.id, a.mode, +a.x.toFixed(1), +a.z.toFixed(1), e ? e.road.k + " " + e.road.n + " w" + e.road.w + " len" + Math.round(e.len) : "no path", nearSeg(a.x, a.z, 30, isWalk) ? +NS.d.toFixed(1) : -1, allowed(a.x, a.z)]); } } } driveCars(dt, simNow); tripStep(simNow); } last = performance.now(); return { ...traffic, hitPairs: traffic.hitPairs.size }; }
-const demo = { guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
+const demo = { version, guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
 declare global { interface Window { demo: typeof demo } }
 window.demo = demo;
