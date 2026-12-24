@@ -48,12 +48,13 @@ bun install && bun run build && bun run serve       # 127.0.0.1:4392
 - `tools/cut-pbf.py`: one area out of a Geofabrik `.osm.pbf` (streets, buildings, water, stops, transport relations).
 - `tools/make-city.py`: metres from the origin (Nang Loeng market), the model box, the bar's pin, and `transit`.
 - `src/*.ts`: TypeScript, strict (`bun run typecheck`). `types.ts` holds the data shapes; `network.ts` the street graph;
-  `vehicles.ts` lanes, lights and the overlap guard; `walk.ts` and `hero.ts` the people; `transit.ts` the trip; `main.ts` the loop.
+  `traffic.ts` lanes, lights and the overlap guard; `vehicles.ts` draws them; `walk.ts` and `hero.ts` the people; `transit.ts` the trip; `main.ts` the loop.
 - `tools/calver.ts`: the version in `package.json`, shown on the page. Bump it with every deploy (`.claude/skills/calver`).
 - `src/guide.ts`: the way to the bar, always on: arrows, light, next-turn card. `newRound()` in `hero.ts` starts the next
   round. The page opens in the drone view and stays there until the person steers or picks a view.
 - `src/gpu.ts`, `src/webgpu.ts`: the picture is drawn with WebGPU where the browser has it, else WebGL (`?gpu=webgl` asks
   for WebGL). The WebGPU code is a build chunk of its own. A change to materials, fog or shadows is looked at in both.
-- `wasm/engine.c` -> `wasm/engine.wasm`: the route finder. It is `routeJS()` in `src/route.ts` step for step; change both
-  together and compare them on random trips (`demo.routeJS` against `demo.routeWasm`).
+- `wasm/engine.c` -> `wasm/engine.wasm`: the route finder and the traffic. The reference is TypeScript: `routeJS()` in `src/route.ts`
+  and `src/traffic.ts`. Both must give the same numbers bit for bit: change them together, `bun run wasm`, then `bun run check`
+  (no browser needed). `src/engine.ts` packs the map for it; `?engine=js` runs the page on the reference, `?cars=120` sets the number of vehicles.
 - Browser checks: desktop 1440x900 and phone 390x844 with touch, no page error, look at the pictures.

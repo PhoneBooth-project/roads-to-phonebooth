@@ -1,5 +1,4 @@
 // ---------- public transport: lines and stops from the map, and ONE trip: MRT Hua Lamphong -> bus -> our shop
-import * as THREE from "three";
 import type { Pt, Node, Edge, Transit } from "./types";
 import { city } from "./city";
 import { quad, strip } from "./flat";
@@ -10,7 +9,8 @@ import { label } from "./labels";
 import { state, trip } from "./state";
 import { meTag } from "./marks";
 import { toast } from "./toast";
-import { cars, KINDS, laneOff, carAt } from "./vehicles";
+import { cars, KINDS, place, hold, paintCar } from "./vehicles";
+import { laneOff } from "./traffic";
 import { hero, setPath, goTo, setTour } from "./hero";
 import { setView, paintModes, headingIs } from "./view";
 
@@ -50,8 +50,7 @@ const tripSay = (i: number) => { trip.steps.forEach((li, k) => li.classList.togg
 function busToStart() {   // put the bus on its line at the first stop, only when that spot is free
   const c = trip.bus!, e = trip.path![0], d = Math.min(1, e.len / 2), off = laneOff(e, 0), x = e.a.x + e.ux * d + e.uz * off, z = e.a.z + e.uz * d - e.ux * off;
   if (cars.some((o) => o !== c && o.path && Math.hypot(o.x - x, o.z - z) < 14)) return false;
-  Object.assign(c, { path: trip.path, i: 0, d, lane: 0, off, node: e.a, v: 0, passing: null, backing: 0, giveT: 0, jam: false, stuckT: 0, odoMark: c.odo || 0 }); carAt(c); c.x = c.ix; c.z = c.iz; c.ang = Math.atan2(c.ux, c.uz);
-  c.kind.mesh.setColorAt(c.slot, new THREE.Color(0xfff0c8)); c.kind.mesh.instanceColor!.needsUpdate = true;
+  place(c, trip.path!, d); paintCar(c.id, 0xfff0c8);
   return true;
 }
 function getOff(x: number, z: number, then?: () => void) {
@@ -75,7 +74,7 @@ export function tripStep(simNow: number) {   // simNow: the model clock in milli
   }
   if (trip.stage === "walk1" && !hero.path) { trip.stage = "wait"; toast(`ถึงป้ายแล้ว รอรถเมล์สาย ${BUS!.ref}`); }
   if (trip.stage === "wait" && busToStart()) {
-    trip.stage = "ride"; trip.rider = hero; trip.lx = c.x; trip.lz = c.z; state.car = c; headingIs(c.ang); c.holdUntil = simNow + 3000; tripSay(1); setView("car");   // the drone view shows the whole bus; setView hides the passenger
+    trip.stage = "ride"; trip.rider = hero; trip.lx = c.x; trip.lz = c.z; state.car = c; headingIs(c.ang); hold(c, simNow + 3000); tripSay(1); setView("car");   // the drone view shows the whole bus; setView hides the passenger
     meTag.element.textContent = `เราอยู่บนรถเมล์สาย ${BUS!.ref}`;
     toast(`ขึ้นรถเมล์สาย ${BUS!.ref} นั่ง ${BUS!.len.toLocaleString("en")} ม.`);
   }
@@ -85,7 +84,7 @@ export function tripStep(simNow: number) {   // simNow: the model clock in milli
     }
     hero.x = trip.lx = c.x; hero.z = trip.lz = c.z; hero.y = c.y || 0; hero.ang = c.ang;
     const at = trip.cum[c.i] + c.d, st = BUS!.stops[trip.next];
-    if (st && trip.next < BUS!.stops.length - 1 && at >= st.s - 6) { c.holdUntil = simNow + 3500; trip.next++; toast(`จอดป้าย ${st.n || "(ไม่มีชื่อในแผนที่)"}`); }
-    if (at >= Math.min(trip.total - 2, trip.b.s - 4)) getOff(trip.b.at[0], trip.b.at[1], () => { c.holdUntil = simNow + 3000; trip.stage = "walk2"; tripSay(2); goTo(trip.shop.x, trip.shop.z, trip.shopName); hero.auto = true; });
+    if (st && trip.next < BUS!.stops.length - 1 && at >= st.s - 6) { hold(c, simNow + 3500); trip.next++; toast(`จอดป้าย ${st.n || "(ไม่มีชื่อในแผนที่)"}`); }
+    if (at >= Math.min(trip.total - 2, trip.b.s - 4)) getOff(trip.b.at[0], trip.b.at[1], () => { hold(c, simNow + 3000); trip.stage = "walk2"; tripSay(2); goTo(trip.shop.x, trip.shop.z, trip.shopName); hero.auto = true; });
   } else if (trip.stage === "walk2" && !hero.path) { trip.stage = "done"; tripSay(3); toast("ถึงร้านแล้ว"); }
 }

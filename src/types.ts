@@ -106,9 +106,6 @@ export interface Node {
   main?: boolean;
   /** the junction this node belongs to, if it is one */
   box?: Junction;
-  /** Never set. driveCars reads `node.sig` for its jam log where it meant the junction's `sig`,
-   *  so that entry of the log is always false. Kept as it was; declared so the line still compiles. */
-  sig?: undefined;
 }
 
 /** A street piece from node `a` to node `b`. Every piece of the map gives two edges, one each way. */
@@ -201,25 +198,20 @@ export interface Actor {
 
 // ---------- vehicles (vehicles.ts)
 
-export interface VehicleKind {
+/** What the traffic rules know about a kind of vehicle. */
+export interface KindData {
   /** Thai name */
   n: string;
-  geo: () => THREE.BufferGeometry;
   /** share of the traffic */
   share: number;
   len: number;
   /** half the width */
   half: number;
-  paint?: number[];
-  /** how many of this kind there are, and the one mesh that draws them all */
-  used: number;
-  mesh: THREE.InstancedMesh;
 }
 
-/** A vehicle. The second group of fields is absent until the first tick writes it;
- *  driveCars reads an absent number as 0 and an absent flag as false, on purpose. */
 export interface Vehicle {
   id: number;
+  /** the map node it last passed */
   node: Node;
   /** how fast this driver likes to go, as a factor */
   k: number;
@@ -234,15 +226,9 @@ export interface Vehicle {
   /** The streets still to drive. null while the vehicle is off the map (no free place was found for it):
    *  every loop over the vehicles checks this first. */
   path: Edge[] | null;
-  kind: VehicleKind;
-  /** seconds it has stood because of another vehicle */
-  still: number;
-  pushUntil: number;
+  kind: KindData;
   /** when it last changed lane (model clock, ms) */
   laneAt: number;
-  /** its place in the mesh of its kind */
-  slot: number;
-
   /** piece of `path` it is on, and metres along that piece */
   i: number;
   d: number;
@@ -251,6 +237,7 @@ export interface Vehicle {
   iz: number;
   ux: number;
   uz: number;
+  /** height of the road under it, for the picture (vehicles.ts) */
   y: number;
   /** the vehicle it is overtaking */
   passing: Vehicle | null;
@@ -260,13 +247,12 @@ export interface Vehicle {
   backing: number;
   /** after backing up: wait this many seconds for `giveWay` to pass */
   giveT: number;
-  giveWay: Vehicle;
+  giveWay: Vehicle | null;
   /** the overlap guard stopped its move this tick, and which vehicle was in the way */
   jam: boolean;
-  jamBy: Vehicle;
+  jamBy: Vehicle | null;
   jamT: number;
   jamSeen: boolean;
-  wasJam: boolean;
   /** seconds without real progress */
   stuckT: number;
   /** metres driven, and the reading at the last progress check */
@@ -274,14 +260,23 @@ export interface Vehicle {
   odoMark: number;
   /** a bus stands at its stop until this time (model clock, ms) */
   holdUntil: number;
-  /** why it is waiting, in words, for the jam log */
-  why: string;
-  held: boolean;
-  heldBy: string;
-  wasHeld: boolean;
-  brake: boolean;
+  /** why it is waiting: bits, see WHY in traffic.ts */
+  why: number;
   /** moving over to another lane */
   merging: boolean;
+}
+
+/** The traffic, run by WebAssembly (traffic-wasm.ts) or by its reference in TypeScript (traffic.ts). Same numbers either way. */
+export interface TrafficEngine {
+  kind: "js" | "wasm";
+  cars: Vehicle[];
+  traffic: Traffic;
+  /** one tick of `dt` seconds; `now` is the model clock in ms; vehicles stop for `people` */
+  step(dt: number, now: number, people: { x: number; z: number }[]): void;
+  /** put a vehicle at the start of `path`, `d` metres in */
+  place(c: Vehicle, path: Edge[], d: number): void;
+  /** keep a vehicle standing until this time (model clock, ms) */
+  hold(c: Vehicle, until: number): void;
 }
 
 /** What demo.traffic counts. `hits` is the number that must stay 0. */
@@ -289,9 +284,9 @@ export interface Traffic {
   overtakes: number;
   laneChanges: number;
   hits: number;
-  hitPairs: Set<string>;
+  /** pairs that overlap now */
+  hitPairs: number;
   seconds: number;
-  forced: number;
   respawns: number;
   backups: number;
   trips: number;

@@ -14,7 +14,8 @@ import { stage, renderer, gpu, PIXELS, FRAME_MS, labels, scene, camera, eyeCam, 
 import { UP, tmp } from "./scratch";
 import { nodeList, NS, nearSeg, heightAt, isWalk, nearestNode } from "./network";
 import { sigOf, lightOf } from "./junctions";
-import { route, routeJS, routeWasm, engine } from "./route";
+import { engine } from "./engine";
+import { route, routeJS, routeWasm } from "./route";
 import "./ground";
 import { inBuilding, allowed } from "./buildings";
 import "./bridges";
@@ -23,7 +24,8 @@ import { declutter } from "./labels";
 import { actors, pose } from "./people";
 import { state, keys, joy, trip } from "./state";
 import { goMark, meRing, meTag } from "./marks";
-import { cars, KINDS, traffic, driveCars } from "./vehicles";
+import { cars, KINDS, traffic, trafficKind, driveCars, drawCars } from "./vehicles";
+import { whyText } from "./traffic";
 import { drone, carRing } from "./drone";
 import { newRound, bar, hero, placeNodes, routeOf, setPath, drawRoute, tourNext, goTo, setTour } from "./hero";
 import { lastAng, headingIs, VIEW, setHero, setView, rideWith, paintModes } from "./view";
@@ -64,7 +66,7 @@ function frame(now: number) {
   f = clamp(f, -1, 1); t = clamp(t, -1, 1);
   if ((f || t) && hero.auto) { hero.auto = false; setTour(false); hero.auto = false; setPath(hero, null); if (state.view === "car" || state.view === "map" || state.view === "drone") setView("follow"); }
   for (const a of actors) { if (a === trip.rider) continue; if (a === hero && !a.auto) stepManual(a, dt, f, t); else stepAuto(a, dt); pose(a, dt); }
-  simNow += dt * 1000; driveCars(dt, simNow); paintLights(simNow); tripStep(simNow);
+  simNow += dt * 1000; driveCars(dt, simNow); drawCars(); paintLights(simNow); tripStep(simNow);
 
   // the hero's marks
   if (routeOf !== hero.path) drawRoute();
@@ -118,7 +120,7 @@ paintModes();
 loading.remove();
 requestAnimationFrame(frame);
 // runs the traffic and the walkers with no picture, for the collision check: demo.soak(600) = ten minutes
-function soak(seconds: number, dt = 0.05) { for (let i = 0; i < seconds / dt; i++) { simNow += dt * 1000; for (const a of actors) { if (a === trip.rider) continue; stepAuto(a, dt); traffic.walkSteps++; if (inBuilding(a.x, a.z) && !(nearSeg(a.x, a.z, 3, isWalk) && NS.d <= 1.6)) { traffic.inWall++; if (traffic.walls.length < 30) { const e = a.path && a.path[a.i]; traffic.walls.push([a.id, a.mode, +a.x.toFixed(1), +a.z.toFixed(1), e ? e.road.k + " " + e.road.n + " w" + e.road.w + " len" + Math.round(e.len) : "no path", nearSeg(a.x, a.z, 30, isWalk) ? +NS.d.toFixed(1) : -1, allowed(a.x, a.z)]); } } } driveCars(dt, simNow); tripStep(simNow); } last = performance.now(); return { ...traffic, hitPairs: traffic.hitPairs.size }; }
-const demo = { version, guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
+function soak(seconds: number, dt = 0.05) { for (let i = 0; i < seconds / dt; i++) { simNow += dt * 1000; for (const a of actors) { if (a === trip.rider) continue; stepAuto(a, dt); traffic.walkSteps++; if (inBuilding(a.x, a.z) && !(nearSeg(a.x, a.z, 3, isWalk) && NS.d <= 1.6)) { traffic.inWall++; if (traffic.walls.length < 30) { const e = a.path && a.path[a.i]; traffic.walls.push([a.id, a.mode, +a.x.toFixed(1), +a.z.toFixed(1), e ? e.road.k + " " + e.road.n + " w" + e.road.w + " len" + Math.round(e.len) : "no path", nearSeg(a.x, a.z, 30, isWalk) ? +NS.d.toFixed(1) : -1, allowed(a.x, a.z)]); } } } driveCars(dt, simNow); tripStep(simNow); } last = performance.now(); return { ...traffic }; }
+const demo = { version, guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, trafficKind, whyText, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
 declare global { interface Window { demo: typeof demo } }
 window.demo = demo;
