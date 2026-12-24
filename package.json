@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "dev": "bun run build && bun tools/serve.ts",
     "pages": "tools/deploy-pages.sh",
-    "calver": "bun tools/calver.ts"
+    "calver": "bun tools/calver.ts",
+    "check:walk": "bun tools/check-walk.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
