@@ -33,15 +33,9 @@ export const VIEW: Record<ViewName, { min: number; max: number; lo: number; hi: 
   follow: { min: 3, max: 140, lo: 0.08, hi: 0.488, y: 2.0, off: (s, c) => tmp.set(-s * 9.5, 3.6, -c * 9.5) },
   eye: { min: 0.4, max: 0.4, lo: 0.25, hi: 0.66, y: 2.02, off: (s, c) => tmp.set(-s * 0.4, 0.02, -c * 0.4) },
   map: { min: 90, max: 1700, lo: 0.02, hi: 0.47, y: 0, off: () => tmp.set(110, 400, 300) },
-  car: { min: 12, max: 500, lo: 0.08, hi: 0.488, y: 1.4, off: (s, c) => tmp.set(-s * 30, 19, -c * 30) },
-  drone: { min: 3, max: 140, lo: 0.08, hi: 0.488, y: 2.0, off: (s, c) => {   // where the page opens: the character and the street ahead seen from a drone, from a side where no roof is in the way
-    for (const a of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
-      const ca = Math.cos(a), sa = Math.sin(a), dx = -(s * ca + c * sa) * 26, dz = -(c * ca - s * sa) * 26; let clear = true;
-      for (const k of [0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) { const b = inBuilding(hero.x + dx * k, hero.z + dz * k); if (b && b.hh + 0.6 > 2 + 19 * k) { clear = false; break; } }
-      if (clear) return tmp.set(dx, 19, dz);
-    }
-    return tmp.set(-s * 5, 30, -c * 5);
-  } },
+  // the two drone views: high up, always from the south (north is up, as on the small map). The camera glides along and never turns by itself
+  car: { min: 12, max: 500, lo: 0.02, hi: 0.488, y: 1.4, off: () => tmp.set(0, 54, 36) },
+  drone: { min: 8, max: 300, lo: 0.02, hi: 0.488, y: 1.4, off: () => tmp.set(0, 42, 26) },
 };
 export function setView(v: ViewName) {
   state.view = v; state.settle = 1.4;
