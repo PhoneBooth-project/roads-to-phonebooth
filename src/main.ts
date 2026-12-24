@@ -17,7 +17,7 @@ import { route, routeJS, routeWasm, engine } from "./route";
 import "./ground";
 import { inBuilding, allowed } from "./buildings";
 import "./bridges";
-import { paintLights } from "./furniture";
+import { clearTrees, paintLights } from "./furniture";
 import { declutter } from "./labels";
 import { actors, pose } from "./people";
 import { state, keys, joy, trip } from "./state";
@@ -64,7 +64,12 @@ function frame(now: number) {
   meRing.position.set(hero.x, hero.y + 0.06, hero.z); meRing.scale.setScalar(clamp(dist / 14, 1, 40)); meRing.material.opacity = 0.6 + 0.25 * Math.sin(T * 4);
   meTag.position.set(hero.x, hero.y + 3.4 + dist / 30, hero.z); meTag.visible = state.view === "map" || state.view === "car" || !!trip.rider; meRing.visible = !(trip.rider && state.car === trip.bus);
   goMark.scale.setScalar(clamp(dist / 20, 1, 30) * (1 + 0.1 * Math.sin(T * 5)));
-  carRing.visible = drone.visible = !!state.car;
+  carRing.visible = !!state.car; drone.visible = !!state.car || state.view === "drone";
+  if (drone.visible && !state.car) {   // the drone view: it flies beside the character, on the right and a little ahead, so it never covers them
+    const s = Math.sin(hero.ang), c = Math.cos(hero.ang); tmp.set(hero.x + s * 1.5 - c * 3.4, (hero.y || 0) + 3.6 + Math.sin(T * 1.7) * 0.25, hero.z + c * 1.5 + s * 3.4);
+    if (drone.position.distanceTo(tmp) > 60) drone.position.copy(tmp); else drone.position.lerp(tmp, 1 - Math.exp(-real / 0.4));
+    drone.rotation.y = hero.ang; for (const r of drone.rotors) r.rotation.y += real * 38;
+  }
   if (state.car) {
     const c = state.car; carRing.position.set(c.x, (c.y || 0) + 0.06, c.z);
     drone.position.lerp(tmp.set(c.x - Math.sin(c.ang) * 5, 6.5 + Math.sin(T * 1.7) * 0.2, c.z - Math.cos(c.ang) * 5), 1 - Math.exp(-real / 0.4)); drone.rotation.y = c.ang;
@@ -96,7 +101,7 @@ function frame(now: number) {
   if (Math.abs(R / shadowR - 1) > 0.12) { shadowR = R; const s = sun.shadow.camera; s.left = s.bottom = -R; s.right = s.top = R; s.updateProjectionMatrix(); shadowFloor.scale.set(R * 2.2, 1, R * 2.2); }
   sun.target.position.set(sub.x, 0, sub.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 600); shadowFloor.position.set(sub.x, 0.03, sub.z);
 
-  guideStep(now); gpu.draw(scene, eyeCam); labels.render(scene, eyeCam); declutter(now); drawMini(); hud(now);
+  clearTrees(eyeCam.position, controls.target, state.view === "drone" || state.view === "follow" || state.view === "car"); guideStep(now); gpu.draw(scene, eyeCam); labels.render(scene, eyeCam); declutter(now); drawMini(); hud(now);
   requestAnimationFrame(frame);
 }
 paintModes();
