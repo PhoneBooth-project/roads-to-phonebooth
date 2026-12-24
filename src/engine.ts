@@ -5,6 +5,7 @@ import { nodeList, allEdges, carNodes } from "./network";
 import { junctions, GREEN, ALLRED } from "./junctions";
 import { LANE } from "./roads";
 import { gatesIn, gatesOut } from "./gates";
+import { footWeight } from "./canal";
 
 /** What engine.wasm offers (wasm/engine.c). ptr: 0 the last route, 1 the vehicles, 2 the people, 3 the event rows, 4 the counters */
 interface EngineExports {
@@ -20,8 +21,8 @@ interface EngineExports {
   rng(): number;
 }
 
-/** What a street piece costs a route: seconds for a car, metres on foot (steps count more). */
-export const costOf = (e: Edge, kind: RouteKind) => (kind === "car" ? e.len / e.v : e.len * (e.road.k === "steps" ? (kind === "bike" ? 30 : 1.5) : 1));
+/** What a street piece costs a route: seconds for a car, metres on foot (steps count more, the canal bank less). */
+export const costOf = (e: Edge, kind: RouteKind) => (kind === "car" ? e.len / e.v : e.len * footWeight(e) * (e.road.k === "steps" ? (kind === "bike" ? 30 : 1.5) : 1));
 
 const MAGIC = 0x31424850;
 function packWorld() {

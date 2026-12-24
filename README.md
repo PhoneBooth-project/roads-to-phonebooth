@@ -15,11 +15,11 @@ Soi Luk Luang 7 (ซอยลูกหลวง 7), Nang Loeng, Bangkok
 
 - Pin: `13.75883, 100.51503` on [Google Maps](https://www.google.com/maps/search/?api=1&query=13.75883%2C100.51503)
   or [OpenStreetMap](https://www.openstreetmap.org/?mlat=13.75883&mlon=100.51503#map=18/13.75883/100.51503)
-- By public transport: MRT Hua Lamphong, bus 53, then a walk of about 550 m. The demo plays the whole trip.
+- By public transport: MRT Hua Lamphong, bus 53, then a walk of about 550 m. One button in the demo plays the whole trip.
 
 ## What is in it
 
-- The game starts at MRT Hua Lamphong: walk to the stop, ride bus 53, walk to the bar. Steer yourself at any time.
+- The game starts at MRT Hua Lamphong and walks beside Khlong Phadung Krung Kasem to the bar. Steer yourself at any time.
 - A guide, like in a game: gold arrows on the street, a light over the bar, and a card with the next turn and the metres
   left. At the bar, a new round starts from another place in the neighbourhood.
 - Streets, lanes, canals, bridges and 7,295 building outlines from OpenStreetMap, in metres.

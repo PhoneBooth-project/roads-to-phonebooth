@@ -46,8 +46,8 @@ function resize() {
 new ResizeObserver(resize).observe(stage); resize();
 // The page opens in the drone view and stays there. Steering by hand, or a view button, changes it
 setView("drone");
-// The game starts at MRT Hua Lamphong: on foot to the stop, the bus, on foot to the bar. With no bus line in the map: a walk to the bar
-if (tripOk) startTrip(); else { tourNext(hero); if (hero.path) { hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); } }
+// The game starts at MRT Hua Lamphong with the walk beside the canal; the bus trip is a button in the panel. With neither in the map: a walk to the bar
+if (canalWalk) startCanalWalk(); else if (tripOk) startTrip(); else { tourNext(hero); if (hero.path) { hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); } }
 /** Is a building between the camera and the character? */
 function heroHidden() {
   const c = camera.position;
