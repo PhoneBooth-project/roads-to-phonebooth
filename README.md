@@ -28,7 +28,7 @@ Soi Luk Luang 7 (ซอยลูกหลวง 7), Nang Loeng, Bangkok
 - Public transport from the map: the MRT Blue Line, the railway, canal-boat piers, and one bus trip worked out
   from the data: MRT Hua Lamphong -> bus 53 -> the bar. One button plays it.
 - Touch: two pads like a MOBA game (left moves, right turns the camera).
-- The route finder runs in WebAssembly (`wasm/engine.c`, 3 KB), with the same code in TypeScript as a fallback.
+- Routes and traffic run in WebAssembly (`wasm/engine.c`, 19 KB), with the same program in TypeScript as a fallback.
 
 ## What is real and what is not
 
@@ -64,7 +64,7 @@ bus ride it found. `bun run wasm` rebuilds `wasm/engine.wasm` (needs zig); the b
 ## Check it
 
 In the page console: `demo.soak(1800)` runs 30 simulated minutes; `demo.traffic.hits` (vehicle overlaps) must stay 0.
-`demo.routeJS` and `demo.routeWasm` must give the same path for any two nodes.
+`bun run check` runs the routes and the traffic in WebAssembly and in TypeScript side by side; every number must be equal.
 
 ## Contribute
 

@@ -1,11 +1,12 @@
 {
   "name": "roads-to-phonebooth",
-  "version": "26.12.24-alpha.1810",
+  "version": "26.12.24-alpha.1825",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "bun build src/main.ts --outdir dist --minify --splitting && cp web/* wasm/engine.wasm dist/ && mkdir -p dist/fonts && cp node_modules/@fontsource/ibm-plex-sans-thai/files/ibm-plex-sans-thai-thai-[4-7]00-normal.woff2 node_modules/@fontsource/ibm-plex-sans-thai/files/ibm-plex-sans-thai-latin-[4-7]00-normal.woff2 dist/fonts/",
     "wasm": "wasm/build.sh",
+    "check": "bun tools/check-engine.ts",
     "serve": "bun tools/serve.ts",
     "typecheck": "tsc --noEmit",
     "dev": "bun run build && bun tools/serve.ts",
