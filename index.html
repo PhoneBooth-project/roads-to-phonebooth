@@ -10,7 +10,7 @@
 <meta property="og:locale" content="th_TH">
 <meta property="og:title" content="เดินเที่ยวนางเลิ้ง 3D · บนแผนที่จริง">
 <meta property="og:description" content="เดิน วิ่ง หรือปั่นจักรยานในย่านนางเลิ้งบนแผนที่จริง ตัวการ์ตูนและรถเป็นของสมมติ">
-<link rel="stylesheet" href="v/26.12.24-alpha.1844/style.css">
+<link rel="stylesheet" href="v/26.12.24-alpha.1848/style.css">
 </head>
 <body>
 <div id="app">
@@ -41,6 +41,7 @@
       <span class="sep"></span>
       <button id="tour" class="on" aria-pressed="true"><i data-lucide="pause" class="on"></i><i data-lucide="play" class="off"></i>เที่ยวเอง</button>
     </div>
+    <button id="fold" class="card" aria-controls="panel" aria-expanded="true" aria-label="พับแถบข้อมูล"><i data-lucide="chevron-left"></i></button>
     <div id="ver"></div>
     <div id="credit">ตัวการ์ตูนและรถเป็นของสมมติ · แผนที่ © OpenStreetMap contributors (ODbL)</div>
     <div id="loading">กำลังโหลดแผนที่นางเลิ้ง…</div>
@@ -53,7 +54,7 @@
       <h1>เดินเที่ยวนางเลิ้ง บนแผนที่จริง</h1>
       <p class="lead">ถนน ตรอก คลอง และตึกมาจาก OpenStreetMap ตัวการ์ตูนลงไปเดิน วิ่ง หรือปั่นจักรยานได้ทุกทางที่เปิดให้คนทั่วไป เริ่มที่ MRT หัวลำโพง ตามลูกศรสีทองไปให้ถึง Phone Booth Cider Bar</p>
       <div id="bar">
-        <img src="v/26.12.24-alpha.1844/phone-booth-logo.png" alt="โลโก้ Phone Booth" width="84" height="84">
+        <img src="v/26.12.24-alpha.1848/phone-booth-logo.png" alt="โลโก้ Phone Booth" width="84" height="84">
         <p><b>Phone Booth Cider Bar</b>Brown Matcha House<br>ซอยลูกหลวง 7 นางเลิ้ง</p>
       </div>
       <nav class="links">
@@ -77,7 +78,7 @@
         <li><b>แตะที่ถนน</b><span>ตัวการ์ตูนหาทางไปตรงนั้นเอง</span></li>
         <li><b>แตะตัวอื่น</b><span>เปลี่ยนไปเป็นตัวนั้น แตะรถ = โดรนบินตามรถ</span></li>
         <li><b>ลากจอ</b><span>หมุนมุมกล้อง คลิกซ้ายหรือคลิกขวาค้างแล้วลากก็ได้ เลื่อนล้อหรือถ่างนิ้วเพื่อซูม</span></li>
-        <li class="desk"><b><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></b><span>เดิน วิ่ง ปั่น · <kbd>V</kbd> เปลี่ยนมุมกล้อง</span></li>
+        <li class="desk"><b><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></b><span>เดิน วิ่ง ปั่น · <kbd>V</kbd> เปลี่ยนมุมกล้อง · <kbd>P</kbd> พับแถบนี้</span></li>
       </ul>
     </section>
 
@@ -124,6 +125,6 @@
     </footer>
   </aside>
 </div>
-<script type="module" src="v/26.12.24-alpha.1844/main.js"></script>
+<script type="module" src="v/26.12.24-alpha.1848/main.js"></script>
 </body>
 </html>
