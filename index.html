@@ -17,12 +17,20 @@
   <main id="stage">
     <canvas id="c"></canvas>
     <div id="views" class="card" role="group" aria-label="มุมกล้อง">
-      <button data-view="follow" class="on"><i data-lucide="video"></i>ตามหลัง</button>
-      <button data-view="eye"><i data-lucide="eye"></i>ระดับสายตา</button>
+      <button data-view="drone" class="on"><i data-lucide="drone"></i>โดรน</button>
+      <button data-view="follow"><i data-lucide="video"></i>ตามหลัง</button>
+      <button data-view="eye"><i data-lucide="eye"></i>สายตา</button>
       <button data-view="map"><i data-lucide="map"></i>มุมสูง</button>
     </div>
     <canvas id="mini" aria-label="แผนที่เล็ก ทิศเหนืออยู่ด้านบน"></canvas>
     <div id="where" class="card"><i data-lucide="map-pin"></i><span>นางเลิ้ง</span></div>
+    <div id="guide" class="card" data-turn="up" role="group" aria-label="ทางไป Phone Booth Cider Bar">
+      <div class="g-icon"><i data-lucide="arrow-up" class="up"></i><i data-lucide="corner-up-left" class="left"></i><i data-lucide="corner-up-right" class="right"></i><i data-lucide="undo-2" class="back"></i><i data-lucide="bus" class="bus"></i><i data-lucide="flag" class="flag"></i></div>
+      <div class="g-text"><b id="g-turn"></b><span id="g-road"></span></div>
+      <button id="g-again" hidden>เล่นรอบใหม่</button>
+      <div class="g-track"><i id="g-bar"></i></div>
+      <small id="g-left"></small>
+    </div>
     <div id="toast" hidden></div>
     <div id="stick" aria-label="คันบังคับ"><i></i></div>
     <div id="look" aria-label="แป้นหมุนกล้อง"><i data-lucide="eye"></i></div>
@@ -41,7 +49,7 @@
     <header>
       <p class="eyebrow">ภาพจำลอง 3D ระดับถนน · นางเลิ้ง กรุงเทพฯ</p>
       <h1>เดินเที่ยวนางเลิ้ง บนแผนที่จริง</h1>
-      <p class="lead">ถนน ตรอก คลอง และตึกมาจาก OpenStreetMap ตัวการ์ตูนลงไปเดิน วิ่ง หรือปั่นจักรยานได้ทุกทางที่เปิดให้คนทั่วไป</p>
+      <p class="lead">ถนน ตรอก คลอง และตึกมาจาก OpenStreetMap ตัวการ์ตูนลงไปเดิน วิ่ง หรือปั่นจักรยานได้ทุกทางที่เปิดให้คนทั่วไป ตามลูกศรสีทองไปให้ถึง Phone Booth Cider Bar</p>
     </header>
 
     <section class="stats" aria-label="ตอนนี้">

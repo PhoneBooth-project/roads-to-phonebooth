@@ -4,6 +4,7 @@
 //
 // This file is the frame loop and the list of parts. Each part builds its share of the model when it loads, so the
 // imports below are in the order the model is built: map, ground, street network, buildings, people, vehicles, trip, page.
+import { guide, guideStep } from "./guide";
 import { errors, loading } from "./dom";
 import { city } from "./city";
 import { clamp, wrap } from "./util";
@@ -23,7 +24,7 @@ import { state, keys, joy, trip } from "./state";
 import { goMark, meRing, meTag } from "./marks";
 import { cars, KINDS, traffic, driveCars } from "./vehicles";
 import { drone, carRing } from "./drone";
-import { hero, placeNodes, routeOf, setPath, drawRoute, tourNext, goTo, setTour } from "./hero";
+import { newRound, bar, hero, placeNodes, routeOf, setPath, drawRoute, tourNext, goTo, setTour } from "./hero";
 import { lastAng, headingIs, VIEW, setHero, setView, rideWith, paintModes } from "./view";
 import { stepAuto, stepManual } from "./walk";
 import { startTrip, tripStep } from "./transit";
@@ -39,15 +40,8 @@ function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(PIXELS / (w * h)))); renderer.setSize(w, h, false); labels.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 68 : 55; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage); resize();
-// The opening: a drone behind the character (the street), then close behind it.
-// Any touch, click, key or wheel stops it and keeps the view the person has at that moment
-const INTRO: [number, ViewName][] = [[5000, "follow"]];   // milliseconds after the start, view
+// The page opens in the drone view and stays there. Steering by hand, or a view button, changes it
 setView("drone");
-{
-  const timers = INTRO.map(([ms, v]) => setTimeout(() => { setView(v); if (v === "follow") stop(); }, ms));
-  const stop = () => { timers.forEach(clearTimeout); if (state.view === "drone") setView("follow"); for (const k of ["pointerdown", "keydown", "wheel"]) removeEventListener(k, stop, true); };
-  for (const k of ["pointerdown", "keydown", "wheel"]) addEventListener(k, stop, true);
-}
 tourNext(hero); if (hero.path) { hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); }
 let last = performance.now(), camT = 1, shadowR = 0, simNow = 0;   // simNow: the model clock in milliseconds; it runs faster or slower with the speed buttons
 function frame(now: number) {
@@ -60,7 +54,7 @@ function frame(now: number) {
   if (keys.has("KeyW") || keys.has("ArrowUp")) f += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) f -= 1;
   if (keys.has("KeyD") || keys.has("ArrowRight")) t += 1; if (keys.has("KeyA") || keys.has("ArrowLeft")) t -= 1;
   f = clamp(f, -1, 1); t = clamp(t, -1, 1);
-  if ((f || t) && hero.auto) { hero.auto = false; setTour(false); hero.auto = false; setPath(hero, null); if (state.view === "car" || state.view === "map") setView("follow"); }
+  if ((f || t) && hero.auto) { hero.auto = false; setTour(false); hero.auto = false; setPath(hero, null); if (state.view === "car" || state.view === "map" || state.view === "drone") setView("follow"); }
   for (const a of actors) { if (a === trip.rider) continue; if (a === hero && !a.auto) stepManual(a, dt, f, t); else stepAuto(a, dt); pose(a, dt); }
   simNow += dt * 1000; driveCars(dt, simNow); paintLights(simNow); tripStep(simNow);
 
@@ -102,7 +96,7 @@ function frame(now: number) {
   if (Math.abs(R / shadowR - 1) > 0.12) { shadowR = R; const s = sun.shadow.camera; s.left = s.bottom = -R; s.right = s.top = R; s.updateProjectionMatrix(); shadowFloor.scale.set(R * 2.2, 1, R * 2.2); }
   sun.target.position.set(sub.x, 0, sub.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 600); shadowFloor.position.set(sub.x, 0.03, sub.z);
 
-  gpu.draw(scene, eyeCam); labels.render(scene, eyeCam); declutter(now); drawMini(); hud(now);
+  guideStep(now); gpu.draw(scene, eyeCam); labels.render(scene, eyeCam); declutter(now); drawMini(); hud(now);
   requestAnimationFrame(frame);
 }
 paintModes();
@@ -110,6 +104,6 @@ loading.remove();
 requestAnimationFrame(frame);
 // runs the traffic and the walkers with no picture, for the collision check: demo.soak(600) = ten minutes
 function soak(seconds: number, dt = 0.05) { for (let i = 0; i < seconds / dt; i++) { simNow += dt * 1000; for (const a of actors) { if (a === trip.rider) continue; stepAuto(a, dt); traffic.walkSteps++; if (inBuilding(a.x, a.z) && !(nearSeg(a.x, a.z, 3, isWalk) && NS.d <= 1.6)) { traffic.inWall++; if (traffic.walls.length < 30) { const e = a.path && a.path[a.i]; traffic.walls.push([a.id, a.mode, +a.x.toFixed(1), +a.z.toFixed(1), e ? e.road.k + " " + e.road.n + " w" + e.road.w + " len" + Math.round(e.len) : "no path", nearSeg(a.x, a.z, 30, isWalk) ? +NS.d.toFixed(1) : -1, allowed(a.x, a.z)]); } } } driveCars(dt, simNow); tripStep(simNow); } last = performance.now(); return { ...traffic, hitPairs: traffic.hitPairs.size }; }
-const demo = { gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
+const demo = { guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
 declare global { interface Window { demo: typeof demo } }
 window.demo = demo;

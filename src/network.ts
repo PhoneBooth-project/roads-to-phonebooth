@@ -12,6 +12,16 @@ const nodeAt = (p: Pt) => {
   return n;
 };
 const CARV = (k: string) => (/_link$/.test(k) ? 8 : /^(motorway|trunk|primary|secondary)/.test(k) ? 12 : /^tertiary/.test(k) ? 10 : 6.5);   // metres a second
+{ // a street point right in front of our shop, so a walk ends at the door and not at the next corner. The line itself does not change
+  const shop = city.places.find((p) => p.k === "ours");
+  let bd = 60, at: { p: Pt[]; i: number; q: Pt } | null = null;
+  if (shop) for (const r of city.roads) if (r.f !== 0) for (let i = 0; i + 1 < r.p.length; i++) {
+    const [ax, az] = r.p[i], dx = r.p[i + 1][0] - ax, dz = r.p[i + 1][1] - az, l2 = dx * dx + dz * dz; if (!l2) continue;
+    const t = clamp(((shop.at[0] - ax) * dx + (shop.at[1] - az) * dz) / l2, 0, 1), q: Pt = [ax + dx * t, az + dz * t], d = Math.hypot(q[0] - shop.at[0], q[1] - shop.at[1]);
+    if (d < bd) { bd = d; at = { p: r.p, i, q }; }
+  }
+  if (at && Math.min(Math.hypot(at.q[0] - at.p[at.i][0], at.q[1] - at.p[at.i][1]), Math.hypot(at.q[0] - at.p[at.i + 1][0], at.q[1] - at.p[at.i + 1][1])) > 3) at.p.splice(at.i + 1, 0, at.q);
+}
 for (const r of city.roads) {
   let along = 0;
   for (let i = 0; i < r.p.length - 1; i++) {

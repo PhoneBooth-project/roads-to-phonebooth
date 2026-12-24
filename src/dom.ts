@@ -1,7 +1,7 @@
 // The page around the picture: its icons, a short way to find an element, and the list of page errors.
-import { createIcons, PersonWalking, PersonRunning, PersonCycling, Eye, Bus, Map as MapIcon, Video, Play, Pause, MapPin, Landmark, Store, Trees } from "lucide";
+import { createIcons, PersonWalking, PersonRunning, PersonCycling, Eye, Bus, Map as MapIcon, Video, Play, Pause, MapPin, Landmark, Store, Trees, ArrowUp, CornerUpLeft, CornerUpRight, Undo2, Flag, Drone } from "lucide";
 
-export const ICONS = { icons: { PersonWalking, PersonRunning, PersonCycling, Eye, Bus, Map: MapIcon, Video, Play, Pause, MapPin, Landmark, Store, Trees } };
+export const ICONS = { icons: { PersonWalking, PersonRunning, PersonCycling, Eye, Bus, Map: MapIcon, Video, Play, Pause, MapPin, Landmark, Store, Trees, ArrowUp, CornerUpLeft, CornerUpRight, Undo2, Flag, Drone } };
 createIcons(ICONS);
 // Every id asked for is in index.html, so the answer is taken as found; the caller says which kind of element it is
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;

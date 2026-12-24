@@ -53,7 +53,7 @@ addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
   if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); }
   else if (e.code === "Digit1") setMode("walk"); else if (e.code === "Digit2") setMode("run"); else if (e.code === "Digit3") setMode("bike");
-  else if (e.code === "KeyV") { const next: Record<string, ViewName> = { follow: "eye", eye: "map", map: "follow", car: "follow" }; setView(next[state.view]); }
+  else if (e.code === "KeyV") { const next: Record<string, ViewName> = { drone: "follow", follow: "eye", eye: "map", map: "drone", car: "drone" }; setView(next[state.view]); }
 });
 addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
