@@ -31,6 +31,7 @@ import { newRound, bar, hero, placeNodes, routeOf, setPath, drawRoute, tourNext,
 import { lastAng, headingIs, VIEW, setHero, setView, rideWith, paintModes } from "./view";
 import { stepAuto, stepManual } from "./walk";
 import { startTrip, tripOk, tripStep } from "./transit";
+import { canalWalk, startCanalWalk } from "./canal-walk";
 import { setMode } from "./panel";
 import { pickAt, groundAt } from "./pointer";
 import { drawMini, hud } from "./minimap";
@@ -121,6 +122,6 @@ loading.remove();
 requestAnimationFrame(frame);
 // runs the traffic and the walkers with no picture, for the collision check: demo.soak(600) = ten minutes
 function soak(seconds: number, dt = 0.05) { for (let i = 0; i < seconds / dt; i++) { simNow += dt * 1000; for (const a of actors) { if (a === trip.rider) continue; stepAuto(a, dt); traffic.walkSteps++; if (inBuilding(a.x, a.z) && !(nearSeg(a.x, a.z, 3, isWalk) && NS.d <= 1.6)) { traffic.inWall++; if (traffic.walls.length < 30) { const e = a.path && a.path[a.i]; traffic.walls.push([a.id, a.mode, +a.x.toFixed(1), +a.z.toFixed(1), e ? e.road.k + " " + e.road.n + " w" + e.road.w + " len" + Math.round(e.len) : "no path", nearSeg(a.x, a.z, 30, isWalk) ? +NS.d.toFixed(1) : -1, allowed(a.x, a.z)]); } } } driveCars(dt, simNow); tripStep(simNow); } last = performance.now(); return { ...traffic }; }
-const demo = { version, guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, trafficKind, whyText, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
+const demo = { version, guide, newRound, bar, gpu: { kind: gpu.kind, why: gpu.why }, stats, renderer, trip, startTrip, canalWalk, startCanalWalk, get simNow() { return simNow; }, soak, heightAt, lightOf, sigOf, engine, trafficKind, whyText, routeJS, routeWasm, nodeList, city, state, actors, cars, traffic, errors, camera, eyeCam, controls, allowed, inBuilding, nearSeg, nearestNode, route, pickAt, groundAt, goTo, setHero, setView, setMode, setTour, rideWith, placeNodes, keys, joy, KINDS, get hero() { return hero; } };   // for checks from the console
 declare global { interface Window { demo: typeof demo } }
 window.demo = demo;

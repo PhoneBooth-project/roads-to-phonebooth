@@ -58,6 +58,8 @@ function getOff(x: number, z: number, then?: () => void) {
   a.x = node.x; a.z = node.z; a.node = node; trip.rider = null; meTag.element.textContent = "ตัวเรา"; setView(state.car === trip.bus || state.view === "car" ? "drone" : state.view);   // setView shows the passenger again
   if (then) then();
 }
+/** Off the bus, if the character is on it. */
+export function leaveBus() { if (trip.rider) getOff(trip.lx, trip.lz); }
 export function startTrip() {
   if (!tripOk || !BUS) return toast("ยังหาเส้นทางขนส่งสาธารณะจากแผนที่ไม่ได้");
   if (trip.rider) getOff(trip.lx, trip.lz);

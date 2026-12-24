@@ -16,7 +16,7 @@ type Turn = "up" | "left" | "right" | "back" | "bus" | "flag";
 /** `line`: the way ahead along the middle of the street, starting BACK metres behind the hero (so the first heading is steady). `left`: metres to the bar, the bus ride included. `from`: metres when this round began. */
 export const guide = { line: [] as Pt[], left: 0, from: 0, turn: "up" as Turn, arrived: false };
 
-const BACK = 10, GAP = 5, MANY = 40, SHARP = 0.7;   // metres between arrows, arrows shown, radians that count as a turn
+const AHEAD = 600, BACK = 10, GAP = 5, MANY = 40, SHARP = 0.7;   // metres looked ahead for a turn; metres the line starts behind the hero; metres between arrows, arrows shown, radians that count as a turn
 const arrows = (() => {
   const s = new THREE.Shape(); [[-0.95, -0.7], [0, 0.35], [0.95, -0.7], [0.95, 0.05], [0, 1.1], [-0.95, 0.05]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
   const g = new THREE.ShapeGeometry(s).rotateX(Math.PI / 2);   // flat on the ground, pointing south (+z), which is heading 0 in this model
@@ -55,7 +55,7 @@ function along(l: Pt[], s: number) {
 function nextTurn(l: Pt[], total: number) {
   const head = (a: number, b: number) => { const p = along(l, clamp(a, 0, total - 3)), q = along(l, clamp(b, 3, total)); return Math.atan2(q.x - p.x, q.z - p.z); };
   const bend = (s: number) => wrap(head(s + 8, s + 24) - head(s - 24, s - 8));
-  for (let s = BACK + 2; s < Math.min(total - 6, 600); s += 2) {
+  for (let s = BACK + 2; s < Math.min(total - 6, AHEAD); s += 2) {
     if (Math.abs(bend(s)) < SHARP) continue;
     let end = s; while (end < total - 4 && end < s + 40 && Math.abs(bend(end + 2)) >= SHARP) end += 2;   // the stretch where the bend shows; the corner is in its middle
     const at = (s + end) / 2, by = bend(at); return { at: Math.max(0, at - BACK), by: Math.abs(by) < SHARP ? bend(s) : by };
@@ -99,6 +99,7 @@ function plan() {
   const first = along(guide.line, Math.min(BACK + 5, total)), off = wrap(Math.atan2(first.x - hero.x, first.z - hero.z) - hero.ang);
   if (!hero.auto && Math.abs(off) > 0.9) return say(Math.abs(off) > 2.3 ? "back" : off > 0 ? "left" : "right", Math.abs(off) > 2.3 ? "กลับหลัง" : off > 0 ? "หันซ้าย" : "หันขวา", "ตามลูกศรสีทองบนพื้น", left);
   const t = nextTurn(guide.line, total);
+  if (!t && total > AHEAD) return say("up", "ตรงไปตามทาง", roadAt(hero.x, hero.z), left);   // no turn as far as it looks
   if (!t) return say("up", `ตรงไป ${metres(walk)}`, toStop ? `ถึงป้ายรถเมล์สาย ${BUS?.ref}` : "ถึงร้านเลย", left);
   const after = along(guide.line, Math.min(total, BACK + t.at + 14)), was = along(guide.line, Math.max(0, BACK + t.at - 14)), name = roadAt(after.x, after.z), road = name === roadAt(was.x, was.z) ? "" : name, side = Math.abs(t.by) > 2.5 ? "back" : t.by > 0 ? "left" : "right";
   say(t.at > 60 ? "up" : side, t.at > 60 ? `ตรงไป ${metres(t.at)}` : `${side === "back" ? "กลับหลัง" : side === "left" ? "เลี้ยวซ้าย" : "เลี้ยวขวา"} ใน ${metres(t.at)}`, t.at > 60 ? `แล้วเลี้ยว${t.by > 0 ? "ซ้าย" : "ขวา"}${road ? "เข้า" + road : ""}` : road ? "เข้า" + road : "", left);

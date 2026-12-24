@@ -43,6 +43,8 @@ Soi Luk Luang 7 (ซอยลูกหลวง 7), Nang Loeng, Bangkok
 The bus relation in the map lists its streets out of order, so the ride shown is the shortest path over that
 relation's own streets. Check the real stop before you travel.
 
+The walk beside Khlong Phadung Krung Kasem, from MRT Hua Lamphong to the bar, is 2.7 km, 2.5 km of it next to the water.
+
 ## Run it
 
 ```
