@@ -67,6 +67,18 @@ bus ride it found. `bun run wasm` rebuilds `wasm/engine.wasm` (needs zig); the b
 
 In the page console: `demo.soak(1800)` runs 30 simulated minutes; `demo.traffic.hits` (vehicle overlaps) must stay 0.
 `bun run check` runs the routes and the traffic in WebAssembly and in TypeScript side by side; every number must be equal.
+`bun run check:walk` compares the walk to the bar with today's fences and railway land on OpenStreetMap.
+
+`tools/page/` drives the page in a real browser. With `bun run serve` running and ego-browser installed:
+
+```
+tools/page/run.sh arrive          # the whole walk, to the door
+tools/page/run.sh hands phone     # steering, taps and views on a phone screen; without "phone": desktop
+tools/page/run.sh engines         # WebAssembly and the TypeScript fallback
+tools/page/run.sh soak            # 30 simulated minutes of traffic
+```
+
+`PAGE=` checks another address (the published page, say) and `SHOTS=` says where the pictures go.
 
 ## Contribute
 
