@@ -1,5 +1,6 @@
 // ---------- panel
 // The panel beside the picture: facts about the model, places to go to, the public transport trip, the mode and speed buttons.
+import { gpu } from "./scene";
 import { createIcons } from "lucide";
 import type { Mode, BusStop, PlaceNode } from "./types";
 import { $, ICONS } from "./dom";
@@ -11,7 +12,7 @@ import { hero, placeNodes, setPath, goTo, setTour } from "./hero";
 import { setView, paintModes } from "./view";
 import { BUS, tripOk, startTrip } from "./transit";
 
-$("#e-stat").textContent = engine.kind === "wasm" ? `ตัวหาเส้นทางของคนและรถทำงานด้วย WebAssembly (engine.wasm ${engine.bytes.toLocaleString("en")} ไบต์) ภาพ 3D วาดด้วย JavaScript` : "ตัวหาเส้นทางทำงานด้วย JavaScript (โหลด WebAssembly ไม่ได้)";
+$("#e-stat").textContent = (engine.kind === "wasm" ? `ตัวหาเส้นทางของคนและรถทำงานด้วย WebAssembly (engine.wasm ${engine.bytes.toLocaleString("en")} ไบต์) ` : "ตัวหาเส้นทางทำงานด้วย JavaScript (โหลด WebAssembly ไม่ได้) ") + "ภาพ 3D วาด" + (gpu.kind === "webgpu" ? "ด้วย WebGPU" : gpu.why ? `ด้วย WebGL (ขอ WebGPU แล้วไม่ได้: ${gpu.why})` : "ด้วย WebGL");
 $("#h-stat").textContent = `ตึกในภาพ ${city.stats.buildings.toLocaleString("en")} หลัง มีความสูงจริงในแผนที่ ${city.stats.height_known.toLocaleString("en")} หลัง ที่เหลือเป็นค่าสมมติ สีตึกและหน้าต่างก็สมมติ`;
 $("#w-stat").textContent = `สถานที่ราชการ โรงเรียน โรงพยาบาล และเขตทหาร แสดงเป็นตึกบนแผนที่สาธารณะเท่านั้น ทางภายในและทางส่วนบุคคล ${city.stats.ways_shut.toLocaleString("en")} เส้นวาดไว้ให้เห็น แต่ตัวการ์ตูนและรถไม่เข้าไป`;
 {

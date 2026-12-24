@@ -60,4 +60,4 @@ public places only, nothing real that moves, the map credit stays, vehicles neve
 
 ## Licence
 
-Code: MIT. Map data in `city.json`: (c) OpenStreetMap contributors, ODbL 1.0. See [LICENSE](LICENSE).
+Code: MIT. Map data in `city.json`: (c) OpenStreetMap contributors, ODbL 1.0. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
