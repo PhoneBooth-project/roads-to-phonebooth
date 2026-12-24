@@ -1,7 +1,7 @@
 // Route finder of the Nang Loeng street model, built to WebAssembly (no libc, no imports).
-// It is the same Dijkstra as route() in src/main.js, step for step, so both give the same path:
+// It is the same Dijkstra as routeJS() in src/route.ts, step for step, so both give the same path:
 // same binary heap, same order of edges, same 64-bit costs (the costs are computed once in JS and handed over).
-// Build: ./build-wasm.sh  ->  engine.wasm
+// Build: wasm/build.sh  ->  engine.wasm
 typedef unsigned char u8;
 typedef int i32;
 typedef double f64;

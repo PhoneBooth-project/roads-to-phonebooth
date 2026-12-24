@@ -1,5 +1,5 @@
 // Static server for the demo. 127.0.0.1 only; hand it out through `tailscale serve` (https).
-const root = import.meta.dir + "/dist";
+const root = import.meta.dir + "/../dist";
 Bun.serve({
   hostname: "127.0.0.1",
   port: 4392,

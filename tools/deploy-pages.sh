@@ -1,9 +1,9 @@
 #!/bin/sh
 # Publishes dist/ to the gh-pages branch (GitHub Pages serves that branch). No CI: the page is built here.
 # Each run adds one commit on top of the last one; nothing is force-pushed.
-# Usage: ./deploy-pages.sh     (run on main, with a clean tree)
+# Usage: tools/deploy-pages.sh     (run on main, with a clean tree)
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 bun run typecheck 2>/dev/null || true
 bun run build
 rev=$(git rev-parse --short HEAD)
