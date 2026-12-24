@@ -5,7 +5,7 @@ description: Show or bump the version of roads-to-phonebooth (CalVer, shown on t
 
 # /calver
 
-The version is `version` in `package.json`, and the page shows it at the top of the panel.
+The version is `version` in `package.json`, and the page shows it at the top of the panel and on the 3D picture.
 Scheme: `v{yy}.{m}.{d}-alpha.{HMM}` in Bangkok time (18:05 is `1805`); a stable version has no `-alpha` part.
 
 | Want to | Run |

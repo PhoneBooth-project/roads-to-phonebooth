@@ -17,6 +17,7 @@ import { canalWalk, startCanalWalk } from "./canal-walk";
 
 { // the version (calver.ts writes it): v26.12.24-alpha.1805, with its date in full
   const [y, m, d] = version.split("-")[0].split(".");
+  $("#ver").textContent = "v" + version;
   $("#version").textContent = `รุ่น v${version} · 20${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
 }
 $("#e-stat").textContent = (engine.x ? `ตัวหาเส้นทางและกฎจราจรทำงานด้วย WebAssembly (engine.wasm ${engine.bytes.toLocaleString("en")} ไบต์) ` : "ตัวหาเส้นทางและกฎจราจรทำงานด้วย JavaScript (โหลด WebAssembly ไม่ได้) ") + "ภาพ 3D วาด" + (gpu.kind === "webgpu" ? "ด้วย WebGPU" : gpu.why ? `ด้วย WebGL (ขอ WebGPU แล้วไม่ได้: ${gpu.why})` : "ด้วย WebGL");
