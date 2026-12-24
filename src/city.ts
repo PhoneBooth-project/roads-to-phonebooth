@@ -4,7 +4,8 @@ import { loading } from "./dom";
 
 export let city: City;
 try {
-  const r = await fetch("city.json"); if (!r.ok) throw new Error("city.json " + r.status);
+  // beside the script itself, so map and code are always of one version (tools/build.sh)
+  const r = await fetch(new URL("city.json", import.meta.url)); if (!r.ok) throw new Error("city.json " + r.status);
   city = (await r.json()) as City;   // the cast: the file is trusted to be what make-city.py writes; nothing checks it here
 } catch (e) {
   loading.classList.add("err");
