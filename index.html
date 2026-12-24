@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>เดินเที่ยวนางเลิ้ง 3D · บนแผนที่จริง</title>
+<meta name="description" content="ภาพจำลอง 3D ระดับถนนของย่านนางเลิ้ง กรุงเทพฯ ถนน ตรอก คลอง และตึกจาก OpenStreetMap ตัวการ์ตูนลงไปเดิน วิ่ง หรือปั่นจักรยานได้ ตัวการ์ตูนและรถเป็นของสมมติ">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="เดินเที่ยวนางเลิ้ง 3D · บนแผนที่จริง">
+<meta property="og:description" content="เดิน วิ่ง หรือปั่นจักรยานในย่านนางเลิ้งบนแผนที่จริง ตัวการ์ตูนและรถเป็นของสมมติ">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="c"></canvas>
+    <div id="views" class="card" role="group" aria-label="มุมกล้อง">
+      <button data-view="follow" class="on"><i data-lucide="video"></i>ตามหลัง</button>
+      <button data-view="eye"><i data-lucide="eye"></i>ระดับสายตา</button>
+      <button data-view="map"><i data-lucide="map"></i>มุมสูง</button>
+    </div>
+    <canvas id="mini" aria-label="แผนที่เล็ก ทิศเหนืออยู่ด้านบน"></canvas>
+    <div id="where" class="card"><i data-lucide="map-pin"></i><span>นางเลิ้ง</span></div>
+    <div id="toast" hidden></div>
+    <div id="stick" aria-label="คันบังคับ"><i></i></div>
+    <div id="look" aria-label="แป้นหมุนกล้อง"><i data-lucide="eye"></i></div>
+    <div id="modes" class="card" role="group" aria-label="วิธีไป">
+      <button data-mode="walk" class="on"><i data-lucide="person-walking"></i>เดิน</button>
+      <button data-mode="run"><i data-lucide="person-running"></i>วิ่ง</button>
+      <button data-mode="bike"><i data-lucide="person-cycling"></i>ปั่น</button>
+      <span class="sep"></span>
+      <button id="tour" class="on" aria-pressed="true"><i data-lucide="pause" class="on"></i><i data-lucide="play" class="off"></i>เที่ยวเอง</button>
+    </div>
+    <div id="credit">ตัวการ์ตูนและรถเป็นของสมมติ · แผนที่ © OpenStreetMap contributors (ODbL)</div>
+    <div id="loading">กำลังโหลดแผนที่นางเลิ้ง…</div>
+  </main>
+
+  <aside id="panel">
+    <header>
+      <p class="eyebrow">ภาพจำลอง 3D ระดับถนน · นางเลิ้ง กรุงเทพฯ</p>
+      <h1>เดินเที่ยวนางเลิ้ง บนแผนที่จริง</h1>
+      <p class="lead">ถนน ตรอก คลอง และตึกมาจาก OpenStreetMap ตัวการ์ตูนลงไปเดิน วิ่ง หรือปั่นจักรยานได้ทุกทางที่เปิดให้คนทั่วไป</p>
+    </header>
+
+    <section class="stats" aria-label="ตอนนี้">
+      <div class="wide"><b id="s-where">นางเลิ้ง</b><span>ตอนนี้อยู่ที่</span></div>
+      <div><b id="s-dist">0 ม.</b><span>ไปมาแล้ว</span></div>
+      <div><b id="s-speed">0</b><span>กม./ชม.</span></div>
+    </section>
+
+    <section>
+      <h2>บังคับยังไง</h2>
+      <ul class="keys">
+        <li class="desk"><b><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></b><span>หรือปุ่มลูกศร: เดินหน้า เลี้ยว ถอย</span></li>
+        <li class="touch"><b>แป้นซ้าย</b><span>ดันขึ้นเดินหน้า ดันข้างเลี้ยว ดันสุดขอบ = วิ่ง</span></li>
+        <li class="touch"><b>แป้นขวา</b><span>ลากเพื่อหมุนกล้อง ปุ่มเดิน วิ่ง ปั่น อยู่เหนือแป้น</span></li>
+        <li><b>แตะที่ถนน</b><span>ตัวการ์ตูนหาทางไปตรงนั้นเอง</span></li>
+        <li><b>แตะตัวอื่น</b><span>เปลี่ยนไปเป็นตัวนั้น แตะรถ = โดรนบินตามรถ</span></li>
+        <li><b>ลากจอ</b><span>หมุนมุมกล้อง คลิกซ้ายหรือคลิกขวาค้างแล้วลากก็ได้ เลื่อนล้อหรือถ่างนิ้วเพื่อซูม</span></li>
+        <li class="desk"><b><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></b><span>เดิน วิ่ง ปั่น · <kbd>V</kbd> เปลี่ยนมุมกล้อง</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <div id="trip">
+        <h2>มาร้านด้วยขนส่งสาธารณะ</h2>
+        <div class="goto"><button id="trip-go"><i data-lucide="bus"></i><span>จาก MRT หัวลำโพง มาร้าน</span><small>เริ่ม</small></button></div>
+        <ol id="trip-steps" class="steps"></ol>
+        <p id="trip-walk" class="fine"></p>
+        <p class="fine">เส้นทาง ป้าย และสายรถเมล์มาจาก OpenStreetMap เวลาเป็นค่าประมาณ (เดิน 4.5 กม./ชม. รถเมล์ 12 กม./ชม.) ตรวจป้ายจริงก่อนเดินทาง</p>
+      </div>
+      <h2>ไปที่ไหนดี</h2>
+      <div id="goto" class="goto"></div>
+      <p class="note">ระยะนับตามทางเดินในแผนที่ จากจุดที่ยืนอยู่ตอนโหลดหน้า</p>
+    </section>
+
+    <section>
+      <h2>เร่งเวลา</h2>
+      <div class="seg" id="speed">
+        <button data-speed="1" class="on">1 เท่า</button>
+        <button data-speed="2">2 เท่า</button>
+        <button data-speed="4">4 เท่า</button>
+      </div>
+      <p class="note">เดิน 5.4 กม./ชม. วิ่ง 15 กม./ชม. ปั่น 23 กม./ชม. ตามระยะจริงในแผนที่</p>
+    </section>
+
+    <footer>
+      <p><b>อ่านก่อนใช้ภาพนี้</b></p>
+      <ul>
+        <li>ถนน ตรอก คลอง ตึก ต้นไม้ ไฟจราจร ทางม้าลาย ป้ายรถเมล์ และชื่อสถานที่ มาจาก OpenStreetMap (© OpenStreetMap contributors, ODbL)</li>
+        <li id="h-stat"></li>
+        <li>ตัวการ์ตูน คนเดิน คนปั่นจักรยาน และรถทุกคันเป็นของสมมติ ไม่มีป้ายทะเบียน ไม่มีคนจริง</li>
+        <li id="w-stat"></li>
+        <li id="e-stat"></li>
+        <li>ชื่อที่แสดงมีเฉพาะสถานที่สาธารณะ ไม่มีชื่อบ้าน ร้านค้า หรือบุคคล ยกเว้นร้านของเราเอง (Phone Booth Cider Bar · Brown Matcha House) ที่ซอยลูกหลวง 7 ตามหมุดของร้านใน Google Maps</li>
+        <li>โดรนเป็นแค่มุมกล้องของภาพจำลอง ไม่ใช่อุปกรณ์จริง</li>
+        <li>ยังไม่ได้เทียบกับหน้างานจริง แผนที่อาจไม่ครบหรือไม่ตรงกับวันนี้</li>
+      </ul>
+    </footer>
+  </aside>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

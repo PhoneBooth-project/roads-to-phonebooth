@@ -1,0 +1,20 @@
+{
+  "name": "roads-to-phonebooth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --outdir dist --minify && cp index.html style.css city.json engine.wasm dist/ && mkdir -p dist/fonts && cp node_modules/@fontsource/ibm-plex-sans-thai/files/ibm-plex-sans-thai-thai-[4-7]00-normal.woff2 node_modules/@fontsource/ibm-plex-sans-thai/files/ibm-plex-sans-thai-latin-[4-7]00-normal.woff2 dist/fonts/",
+    "typecheck": "tsc --noEmit",
+    "dev": "bun run build && bun serve.ts",
+    "pages": "./deploy-pages.sh"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+    "lucide": "^1.96.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,63 @@
+# roads-to-phonebooth
+
+A 3D street model of old-town Bangkok on the real OpenStreetMap map, from Nang Loeng down to Yaowarat and
+Hua Lamphong. Every road and every line in it leads to one place: **Phone Booth Cider Bar · Brown Matcha House**,
+Soi Luk Luang 7. A meeting place for people and AI.
+
+Demo: https://phonebooth-project.github.io/roads-to-phonebooth/
+
+## What is in it
+
+- Streets, lanes, canals, bridges and 7,295 building outlines from OpenStreetMap, in metres.
+- A cartoon character that walks, runs or cycles on every way open to the public. Tap a street and it finds the way.
+- Made-up vehicles that keep lanes, overtake, obey traffic lights with phases, and never overlap each other.
+- Public transport from the map: the MRT Blue Line, the railway, canal-boat piers, and one bus trip worked out
+  from the data: MRT Hua Lamphong -> bus 53 -> the bar. One button plays it.
+- Touch: two pads like a MOBA game (left moves, right turns the camera).
+- The route finder runs in WebAssembly (`wasm/engine.c`, 3 KB), with the same code in TypeScript as a fallback.
+
+## What is real and what is not
+
+| Real, from OpenStreetMap | Assumed or made up |
+|---|---|
+| Streets, lanes where tagged, one-way streets, bridges | Lanes where the map has none, by road class |
+| Building outlines; height for 1,792 of 7,295 | The other heights, all colours and windows |
+| Traffic-light positions, crossings, bus stops | Light timing (11 s green, 4 s all red) |
+| The bus line, its streets and stops | The exact order of its streets; speeds and times |
+| Stations, piers, canals | Every vehicle and every person: no real plate, no face |
+
+The bus relation in the map lists its streets out of order, so the ride shown is the shortest path over that
+relation's own streets. Check the real stop before you travel.
+
+## Run it
+
+```
+bun install
+bun run build
+bun serve.ts          # http://127.0.0.1:4392
+```
+
+## Rebuild the map
+
+```
+uv run --with osmium python -I cut-pbf.py thailand-latest.osm.pbf 13.732 100.495 13.775 100.530 raw
+python3 -I make-city.py raw city.json
+```
+
+`thailand-latest.osm.pbf` comes from https://download.geofabrik.de/asia/thailand.html . `make-city.py` prints the
+bus ride it found. `./build-wasm.sh` rebuilds `engine.wasm` (needs zig); the built file is committed.
+
+## Check it
+
+In the page console: `demo.soak(1800)` runs 30 simulated minutes; `demo.traffic.hits` (vehicle overlaps) must stay 0.
+`demo.routeJS` and `demo.routeWasm` must give the same path for any two nodes.
+
+## Contribute
+
+A change earns its place by helping someone reach the bar: another bus line, the canal boat with its real
+timetable, a walk from another station, better street detail on the way. Rules are in [CLAUDE.md](CLAUDE.md):
+public places only, nothing real that moves, the map credit stays, vehicles never overlap.
+
+## Licence
+
+Code: MIT. Map data in `city.json`: (c) OpenStreetMap contributors, ODbL 1.0. See [LICENSE](LICENSE).
