@@ -1,10 +1,10 @@
-// ---------- the drone: only the camera of the picture, shown when a vehicle is followed
+// ---------- the drone: only the camera of the picture, shown in the drone view and when a vehicle is followed
 import * as THREE from "three";
 import { scene } from "./scene";
 
 export const drone = new THREE.Group() as THREE.Group & { rotors: THREE.Mesh[] };   // the cast: rotors is our own field on a three.js object, set below
 {
-  const dark = new THREE.MeshLambertMaterial({ color: 0x1b2620 }), shell = new THREE.MeshLambertMaterial({ color: 0xf4f6f4 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x1b2620 }), shell = new THREE.MeshLambertMaterial({ color: 0xff7a1a });
   drone.add(new THREE.Mesh(new THREE.BoxGeometry(5, 1.8, 7), shell));
   drone.rotors = [];
   for (const [x, z] of [[6, 6], [-6, 6], [6, -6], [-6, -6]]) {
