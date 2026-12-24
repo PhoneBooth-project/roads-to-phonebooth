@@ -11,7 +11,7 @@ import { toast } from "./toast";
 import { cars } from "./vehicles";
 import { hero, goTo } from "./hero";
 import { setHero, setView, rideWith } from "./view";
-import { setMode } from "./panel";
+import { setMode, foldPanel } from "./panel";
 
 /** What a tap landed on. */
 type Picked = { kind: "actor"; obj: Actor } | { kind: "car"; obj: Vehicle };
@@ -53,6 +53,7 @@ addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
   if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); }
   else if (e.code === "Digit1") setMode("walk"); else if (e.code === "Digit2") setMode("run"); else if (e.code === "Digit3") setMode("bike");
+  else if (e.code === "KeyP") foldPanel();
   else if (e.code === "KeyV") { const next: Record<string, ViewName> = { drone: "follow", follow: "eye", eye: "map", map: "drone", car: "drone" }; setView(next[state.view]); }
 });
 addEventListener("keyup", (e) => keys.delete(e.code));
