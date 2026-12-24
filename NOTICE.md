@@ -10,4 +10,4 @@ that credit and that licence.
 The fonts copied into `dist/fonts` at build time are IBM Plex Sans Thai
 (SIL Open Font License 1.1), from the `@fontsource/ibm-plex-sans-thai` package.
 
-The Phone Booth name and logo (`docs/phone-booth-logo.png`) belong to Phone Booth. The MIT License does not cover them.
+The Phone Booth name and logo (`web/phone-booth-logo.png`) belong to Phone Booth. The MIT License does not cover them.
