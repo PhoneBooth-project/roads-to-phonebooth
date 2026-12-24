@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/phone-booth-logo.png" width="200" alt="Phone Booth logo: a telephone handset in a round badge, est. 2026"></p>
+
 # roads-to-phonebooth
 
 A 3D street model of old-town Bangkok on the real OpenStreetMap map, from Nang Loeng down to Yaowarat and
@@ -6,8 +8,19 @@ Soi Luk Luang 7. A meeting place for people and AI.
 
 Demo: https://phonebooth-project.github.io/roads-to-phonebooth/
 
+## Where it leads
+
+**Phone Booth Cider Bar · Brown Matcha House**
+Soi Luk Luang 7 (ซอยลูกหลวง 7), Nang Loeng, Bangkok
+
+- Pin: `13.75883, 100.51503` on [Google Maps](https://www.google.com/maps/search/?api=1&query=13.75883%2C100.51503)
+  or [OpenStreetMap](https://www.openstreetmap.org/?mlat=13.75883&mlon=100.51503#map=18/13.75883/100.51503)
+- By public transport: MRT Hua Lamphong, bus 53, then a walk of about 550 m. The demo plays the whole trip.
+
 ## What is in it
 
+- A guide, like in a game: gold arrows on the street, a light over the bar, and a card with the next turn and the metres
+  left. At the bar, a new round starts from another place in the neighbourhood.
 - Streets, lanes, canals, bridges and 7,295 building outlines from OpenStreetMap, in metres.
 - A cartoon character that walks, runs or cycles on every way open to the public. Tap a street and it finds the way.
 - Made-up vehicles that keep lanes, overtake, obey traffic lights with phases, and never overlap each other.

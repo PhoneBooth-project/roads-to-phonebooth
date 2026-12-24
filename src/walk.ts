@@ -6,7 +6,7 @@ import { inBuilding, allowed } from "./buildings";
 import { SPEED } from "./people";
 import { state, joy } from "./state";
 import { toast } from "./toast";
-import { hero, setPath, tourNext } from "./hero";
+import { hero, setPath, tourNext, atBar } from "./hero";
 
 function roomBeside(e: Edge, side: number) {   // metres free of buildings on the left (1) or right (-1) of a street piece, measured once
   const key = side > 0 ? "roomL" : "roomR"; if (e[key] !== undefined) return e[key];
@@ -45,7 +45,7 @@ export function stepAuto(a: Actor, dt: number) {
   a.x = nx; a.z = nz; a.v = sp; a.dist += step;
   if (d < Math.max(1.2, step * 1.6)) {
     a.node = e.b;
-    if (++a.i >= a.path.length) { const g = a.goal; setPath(a, null); a.wait = 2 + rnd() * 2; if (a === hero) toast(g ? "ถึงแล้ว: " + g : "ถึงแล้ว"); }
+    if (++a.i >= a.path.length) { const g = a.goal; setPath(a, null); a.wait = 2 + rnd() * 2; if (a === hero && atBar(a)) a.wait = 8; if (a === hero) toast(g ? "ถึงแล้ว: " + g : "ถึงแล้ว"); }
   }
 }
 export function stepManual(a: Actor, dt: number, f: number, t: number) {
