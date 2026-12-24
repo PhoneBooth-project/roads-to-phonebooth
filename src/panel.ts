@@ -13,6 +13,7 @@ import { state, trip } from "./state";
 import { hero, placeNodes, setPath, goTo, setTour } from "./hero";
 import { setView, paintModes } from "./view";
 import { BUS, tripOk, startTrip } from "./transit";
+import { canalWalk, startCanalWalk } from "./canal-walk";
 
 { // the version (calver.ts writes it): v26.12.24-alpha.1805, with its date in full
   const [y, m, d] = version.split("-")[0].split(".");
@@ -26,9 +27,9 @@ $("#w-stat").textContent = `สถานที่ราชการ โรงเ
   for (const p of placeNodes) { if (p.k === "government" || p.k === "school") continue; const r = p.node === hero.node ? [] : route(hero.node, p.node, "walk"); if (r) list.push({ p, m: pathLen(r) }); }
   const top = (p: PlaceNode) => (p.k === "ours" ? 2 : p.n === "ตลาดนางเลิ้ง" ? 1 : 0);
   list.sort((a, b) => top(b.p) - top(a.p) || a.m - b.m);
-  for (const { p, m } of list.slice(0, 9)) {
+  for (const { p } of list.slice(0, 9)) {
     const b = document.createElement("button");
-    b.innerHTML = `<i data-lucide="${ICON[p.k] || "map-pin"}"></i><span></span><small>${Math.round(m / 10) * 10} ม.</small>`; b.querySelector("span")!.textContent = p.n;
+    b.innerHTML = `<i data-lucide="${ICON[p.k] || "map-pin"}"></i><span></span>`; b.querySelector("span")!.textContent = p.n;
     b.onclick = () => { goTo(p.node.x, p.node.z, p.n); if (state.view === "car") setView("follow"); };
     $("#goto").appendChild(b);
   }
@@ -41,6 +42,7 @@ $("#w-stat").textContent = `สถานที่ราชการ โรงเ
     for (const [k, t, m] of rows) { const li = document.createElement("li"); li.innerHTML = "<b></b><span></span><small></small>"; li.children[0].textContent = k; li.children[1].textContent = t; li.children[2].textContent = m; $("#trip-steps").appendChild(li); trip.steps.push(li); }
     if (trip.walkAll) $("#trip-walk").textContent = `เทียบ: เดินอย่างเดียวจาก MRT หัวลำโพงถึงร้าน ${km(trip.walkAll)} ราว ${min(trip.walkAll, 4.5)} นาที`;
     $("#trip-go").onclick = startTrip;
+    if (canalWalk) { $("#canal-text").textContent = `${km(canalWalk.m)} · ราว ${min(canalWalk.m, 4.5)} นาที · ริมคลอง ${km(canalWalk.water)}`; $("#canal-go").onclick = startCanalWalk; } else $("#canal").hidden = true;
   } else $("#trip").hidden = true;
   createIcons(ICONS);
 }
