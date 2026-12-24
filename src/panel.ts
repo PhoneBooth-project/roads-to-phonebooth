@@ -55,11 +55,9 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#modes button[data
 for (const b of document.querySelectorAll<HTMLButtonElement>("#speed button")) b.onclick = () => { state.speed = +b.dataset.speed!; paintModes(); };
 $("#tour").onclick = () => { setTour(!state.tour); if (!state.tour) { setPath(hero, null); hero.auto = false; } };
 
-/** Folds the panel away, so the picture fills the page, and back. The browser remembers it. */
+/** Folds the panel away, so the picture fills the page, and back. The page always opens with the panel showing. */
 export function foldPanel(on = !$("#app").classList.contains("folded")) {
   $("#app").classList.toggle("folded", on);
   const b = $("#fold"); b.setAttribute("aria-expanded", String(!on)); b.setAttribute("aria-label", on ? "เปิดแถบข้อมูล" : "พับแถบข้อมูล");
-  try { localStorage.setItem("folded", on ? "1" : ""); } catch { /* storage is off: it just forgets */ }
 }
 $("#fold").onclick = () => foldPanel();
-{ let was = ""; try { was = localStorage.getItem("folded") || ""; } catch { /* the same */ } if (was) foldPanel(true); }

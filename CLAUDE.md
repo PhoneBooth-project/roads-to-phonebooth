@@ -50,7 +50,8 @@ bun install && bun run build && bun run serve       # 127.0.0.1:4392
 - `src/*.ts`: TypeScript, strict (`bun run typecheck`). `types.ts` holds the data shapes; `network.ts` the street graph;
   `traffic.ts` lanes, lights and the overlap guard; `vehicles.ts` draws them; `walk.ts` and `hero.ts` the people; `transit.ts` the trip; `main.ts` the loop.
 - `tools/calver.ts`: the version in `package.json`, shown on the page. Bump it with every deploy (`.claude/skills/calver`).
-- `src/canal-walk.ts`: the walk beside Khlong Phadung Krung Kasem, found by letting ways near the canal count as shorter.
+- `src/canal.ts`: the weights that keep every walk beside Khlong Phadung Krung Kasem and out of the railway station's fence.
+  `src/canal-walk.ts`: the walk the game starts with.
 - `src/guide.ts`: the way to the bar, always on: arrows, light, next-turn card. `newRound()` in `hero.ts` starts the next
   round. The page opens in the drone view and stays there until the person steers or picks a view.
 - `src/gpu.ts`, `src/webgpu.ts`: the picture is drawn with WebGPU where the browser has it, else WebGL (`?gpu=webgl` asks

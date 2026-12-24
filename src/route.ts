@@ -4,7 +4,7 @@ import { nodeList, allEdges } from "./network";
 import { engine, costOf } from "./engine";
 
 
-export function routeJS(src: Node, dst: Node, kind: RouteKind, cost = costOf) {   // kind: car | walk | bike; `cost`: another way to count a street piece (canal-walk.ts). The reference: wasm/engine.c is this, step for step
+export function routeJS(src: Node, dst: Node, kind: RouteKind) {   // kind: car | walk | bike. The reference: wasm/engine.c is this, step for step
   const n = nodeList.length, dist = new Float64Array(n).fill(Infinity), prev = new Array<Edge | null>(n).fill(null), heap = [[0, src.id]], out = kind === "car" ? "car" : "walk";
   dist[src.id] = 0;
   const push = (v: number[]) => { let i = heap.push(v) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
@@ -18,7 +18,7 @@ export function routeJS(src: Node, dst: Node, kind: RouteKind, cost = costOf) { 
     if (d > dist[u]) continue;
     if (u === dst.id) break;
     for (const e of nodeList[u][out]) {
-      const nd = d + cost(e, kind);
+      const nd = d + costOf(e, kind);
       if (nd < dist[e.b.id]) { dist[e.b.id] = nd; prev[e.b.id] = e; push([nd, e.b.id]); }
     }
   }
