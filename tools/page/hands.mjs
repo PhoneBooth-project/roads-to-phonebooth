@@ -12,10 +12,11 @@ const target = (kind) => page.evaluate((kind) => { const d = window.demo, r = do
     if (x > r.left + 30 && x < r.right - 30 && y > r.top + 130 && y < r.bottom - 150) { const p = d.pickAt(x, y); if (p && p.obj === o) return { x, y }; } } return null; }, kind);
 const tap = async (p, touch) => { if (touch) { await page.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await page.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); } else for (const type of ["mousePressed", "mouseReleased"]) await page.cdp("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); };
 for (const [name, w, h, dsf, mobile] of [["desktop", 1440, 900, 1, false], ["phone", 390, 844, 3, true]].filter((v) => v[0] === (OPTION || "desktop"))) {
+  await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await page.goto(U);   // a phone screen hides the browser's zoom, so it is read before
+  const zoom = await page.evaluate(() => devicePixelRatio); if (Math.abs(zoom - 1) > 0.01) throw new Error(`the browser shows this address at ${Math.round(zoom * 100)} % zoom, so taps would miss: set it to 100 %, or use PAGE=`);
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: dsf, mobile });
   await page.cdp("Emulation.setTouchEmulationEnabled", { enabled: mobile });
   await page.goto(U); await ready(); await settled();
-  const zoom = (await page.evaluate(() => devicePixelRatio)) / dsf; if (Math.abs(zoom - 1) > 0.01) throw new Error(`the browser shows this address at ${Math.round(zoom * 100)} % zoom, so taps would miss: set it to 100 %, or use PAGE=`);
   await page.screenshot({ path: D + name + "-1-follow.png" }); console.log(name, "tour", JSON.stringify(await st()));
   // drive by hand
   if (mobile) { const r = await page.evaluate(() => { const b = document.querySelector("#stick").getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
