@@ -3,11 +3,14 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { $ } from "./dom";
+import { $, errors } from "./dom";
+import { makeRenderer } from "./gpu";
 import { clamp, SMALL } from "./util";
 
-export const stage = $("#stage"), canvas = $<HTMLCanvasElement>("#c");
-export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+export const stage = $("#stage");
+// WebGPU where the browser has it, else WebGL; ?gpu=webgl asks for WebGL (see gpu.ts). `canvas` is the one the renderer really draws on
+export const gpu = await makeRenderer($<HTMLCanvasElement>("#c"), new URLSearchParams(location.search).get("gpu"), (m) => errors.push(m));
+export const renderer = gpu.renderer, canvas = gpu.canvas;
 // The picture is drawn at no more than PIXELS points and 60 times a second, whatever the screen: a 5K 120 Hz screen would
 // otherwise ask for four times the work of a laptop for no visible gain (measured 2026-12-24: GPU 93-97 % busy on m5)
 export const PIXELS = 3.2e6, FRAME_MS = 1000 / 60 - 1.2;

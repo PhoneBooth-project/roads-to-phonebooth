@@ -48,6 +48,8 @@ bun install && bun run build && bun serve.ts        # 127.0.0.1:4392
 - `make-city.py`: metres from the origin (Nang Loeng market), the model box, the bar's pin, and `transit`.
 - `src/*.ts`: TypeScript, strict (`bun run typecheck`). `types.ts` holds the data shapes; `network.ts` the street graph;
   `vehicles.ts` lanes, lights and the overlap guard; `walk.ts` and `hero.ts` the people; `transit.ts` the trip; `main.ts` the loop.
+- `src/gpu.ts`, `src/webgpu.ts`: the picture is drawn with WebGPU where the browser has it, else WebGL (`?gpu=webgl` asks
+  for WebGL). The WebGPU code is a build chunk of its own. A change to materials, fog or shadows is looked at in both.
 - `wasm/engine.c` -> `engine.wasm`: the route finder. It is `routeJS()` in `src/route.ts` step for step; change both
   together and compare them on random trips (`demo.routeJS` against `demo.routeWasm`).
 - Browser checks: desktop 1440x900 and phone 390x844 with touch, no page error, look at the pictures.
