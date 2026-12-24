@@ -107,11 +107,11 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UPV = new THREE.Vecto
 /** Called every frame. The way and the card are worked out four times a second; the arrows run every frame. */
 export function guideStep(now: number) {
   if (now - planAt > 250 || now < planAt) { planAt = now; plan(); }
-  light.visible = !guide.arrived; light.material.opacity = 0.34 + 0.1 * Math.sin(now / 420);
+  light.visible = !guide.arrived;
   let n = 0;
   if (guide.line.length > 1) {
     const total = lengthOf(guide.line), a = guide.line[1], h = along(guide.line, 0.01).ang, gone = Math.max(0, (hero.x - a[0]) * Math.sin(h) + (hero.z - a[1]) * Math.cos(h));   // counted back from the far end, so the arrows do not slide with the walker
-    for (let s = (total + (now / 1000) * 3.2) % GAP; s < total && n < MANY; s += GAP) { if (s < BACK + gone + 1.5) continue; const p = along(guide.line, s); M.compose(AT.set(p.x, heightAt(p.x, p.z) + 0.07, p.z), Q.setFromAxisAngle(UPV, p.ang), ONE); arrows.setMatrixAt(n++, M); }
+    for (let s = (total + (now / 1000) * 1.5) % GAP; s < total && n < MANY; s += GAP) { if (s < BACK + gone + 1.5) continue; const p = along(guide.line, s); M.compose(AT.set(p.x, heightAt(p.x, p.z) + 0.07, p.z), Q.setFromAxisAngle(UPV, p.ang), ONE); arrows.setMatrixAt(n++, M); }
   }
   arrows.count = n; arrows.visible = n > 0; arrows.instanceMatrix.needsUpdate = true;
 }
