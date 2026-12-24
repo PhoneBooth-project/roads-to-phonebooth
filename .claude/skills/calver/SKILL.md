@@ -21,4 +21,5 @@ or deploys.
 
 1. On the branch, after the last code change: `bun tools/calver.ts --apply`, then commit it with the change.
 2. Merge the pull request, pull `main`, run `tools/deploy-pages.sh`.
-3. Open the live page and compare the version it shows with `package.json`. GitHub Pages takes a minute or two.
+3. Every version has its own folder on the page (`v/<version>/`, `tools/build.sh`), so never deploy a changed page under an old version.
+   Open the live page and compare the version it shows with `package.json`. GitHub Pages takes a minute or two.

@@ -5,7 +5,7 @@
 const web = import.meta.dir + "/../web/", wasm = import.meta.dir + "/../wasm/";
 const el: any = { classList: { add() {} } };   // the little of a page that the map and the street modules touch when they load
 Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900, location: { search: "" }, document: { querySelector: () => el, querySelectorAll: () => [] }, addEventListener() {},
-  fetch: async (f: string) => new Response(Bun.file((f.endsWith(".wasm") ? wasm : web) + f)) });
+  fetch: async (u: URL) => { const f = u.pathname.split("/").pop()!; return new Response(Bun.file((f.endsWith(".wasm") ? wasm : web) + f)); } });
 const { engine } = await import("../src/engine"), { route, routeJS, routeWasm } = await import("../src/route"), { walkNodes, carNodes } = await import("../src/network");
 const { jsTraffic } = await import("../src/traffic"), { wasmTraffic } = await import("../src/traffic-wasm");
 if (!engine.x || !routeWasm) { console.log("engine.wasm did not load: " + engine.why); process.exit(1); }

@@ -51,7 +51,7 @@ export const engine = {
 };
 try {
   if (new URLSearchParams(location.search).get("engine") === "js") throw new Error("?engine=js");   // asks for the TypeScript reference
-  const res = await fetch("engine.wasm"); if (!res.ok) throw new Error("engine.wasm " + res.status);
+  const res = await fetch(new URL("engine.wasm", import.meta.url)); if (!res.ok) throw new Error("engine.wasm " + res.status);
   const buf = await res.arrayBuffer(), { instance } = await WebAssembly.instantiate(buf, {}), x = instance.exports as unknown as EngineExports;   // the cast: WebAssembly exports carry no types
   const world = packWorld(), at = x.alloc(world.length); if (!at) throw new Error("no memory");
   new Uint8Array(x.memory.buffer, at, world.length).set(world);
