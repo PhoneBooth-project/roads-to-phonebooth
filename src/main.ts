@@ -1,4 +1,4 @@
-// Street-level 3D walk through Nang Loeng, Bangkok, on the real map (OpenStreetMap data in city.json, see ../make-city.py).
+// Street-level 3D walk through Nang Loeng, Bangkok, on the real map (OpenStreetMap data in city.json, see ../tools/make-city.py).
 // Real: streets, lanes, canals, building outlines, trees, traffic lights, crossings, bus stops, names of public places.
 // Made up: every character, bicycle and car, the colours and windows of the buildings, and most building heights.
 //

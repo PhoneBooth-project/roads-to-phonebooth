@@ -48,18 +48,18 @@ relation's own streets. Check the real stop before you travel.
 ```
 bun install
 bun run build
-bun serve.ts          # http://127.0.0.1:4392
+bun run serve          # http://127.0.0.1:4392
 ```
 
 ## Rebuild the map
 
 ```
-uv run --with osmium python -I cut-pbf.py thailand-latest.osm.pbf 13.732 100.495 13.775 100.530 raw
-python3 -I make-city.py raw city.json
+uv run --with osmium python -I tools/cut-pbf.py thailand-latest.osm.pbf 13.732 100.495 13.775 100.530 raw
+python3 -I tools/make-city.py raw web/city.json
 ```
 
-`thailand-latest.osm.pbf` comes from https://download.geofabrik.de/asia/thailand.html . `make-city.py` prints the
-bus ride it found. `./build-wasm.sh` rebuilds `engine.wasm` (needs zig); the built file is committed.
+`thailand-latest.osm.pbf` comes from https://download.geofabrik.de/asia/thailand.html . `tools/make-city.py` prints the
+bus ride it found. `bun run wasm` rebuilds `wasm/engine.wasm` (needs zig); the built file is committed.
 
 ## Check it
 
@@ -74,4 +74,4 @@ public places only, nothing real that moves, the map credit stays, vehicles neve
 
 ## Licence
 
-Code: MIT. Map data in `city.json`: (c) OpenStreetMap contributors, ODbL 1.0. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+Code: MIT. Map data in `web/city.json`: (c) OpenStreetMap contributors, ODbL 1.0. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
