@@ -27,7 +27,7 @@ import { drone, carRing } from "./drone";
 import { newRound, bar, hero, placeNodes, routeOf, setPath, drawRoute, tourNext, goTo, setTour } from "./hero";
 import { lastAng, headingIs, VIEW, setHero, setView, rideWith, paintModes } from "./view";
 import { stepAuto, stepManual } from "./walk";
-import { startTrip, tripStep } from "./transit";
+import { startTrip, tripOk, tripStep } from "./transit";
 import { setMode } from "./panel";
 import { pickAt, groundAt } from "./pointer";
 import { drawMini, hud } from "./minimap";
@@ -42,7 +42,8 @@ function resize() {
 new ResizeObserver(resize).observe(stage); resize();
 // The page opens in the drone view and stays there. Steering by hand, or a view button, changes it
 setView("drone");
-tourNext(hero); if (hero.path) { hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); }
+// The game starts at MRT Hua Lamphong: on foot to the stop, the bus, on foot to the bar. With no bus line in the map: a walk to the bar
+if (tripOk) startTrip(); else { tourNext(hero); if (hero.path) { hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); } }
 let last = performance.now(), camT = 1, shadowR = 0, simNow = 0;   // simNow: the model clock in milliseconds; it runs faster or slower with the speed buttons
 function frame(now: number) {
   if (now - last < FRAME_MS) { requestAnimationFrame(frame); return; }   // a faster screen: skip this turn
@@ -72,7 +73,7 @@ function frame(now: number) {
   }
   if (state.car) {
     const c = state.car; carRing.position.set(c.x, (c.y || 0) + 0.06, c.z);
-    drone.position.lerp(tmp.set(c.x - Math.sin(c.ang) * 5, 6.5 + Math.sin(T * 1.7) * 0.2, c.z - Math.cos(c.ang) * 5), 1 - Math.exp(-real / 0.4)); drone.rotation.y = c.ang;
+    drone.position.lerp(tmp.set(c.x - Math.sin(c.ang) * 3 - Math.cos(c.ang) * 5, 6 + Math.sin(T * 1.7) * 0.2, c.z - Math.cos(c.ang) * 3 + Math.sin(c.ang) * 5), 1 - Math.exp(-real / 0.4)); drone.rotation.y = c.ang;
     for (const r of drone.rotors) r.rotation.y += real * 38;
   }
 

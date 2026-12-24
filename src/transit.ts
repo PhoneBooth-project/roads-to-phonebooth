@@ -5,6 +5,7 @@ import { city } from "./city";
 import { quad, strip } from "./flat";
 import { carNodes, nearSeg, isWalk, nearestNode } from "./network";
 import { route, pathLen } from "./route";
+import { inBuilding } from "./buildings";
 import { label } from "./labels";
 import { state, trip } from "./state";
 import { meTag } from "./marks";
@@ -40,6 +41,7 @@ function tripSetup() {
   const w1 = route(trip.from, trip.board, "walk"), w2 = trip.off === trip.shop ? [] : route(trip.off, trip.shop, "walk");
   if (!w1 || !w2) return false;
   trip.w1 = Math.round(pathLen(w1)); trip.w2 = Math.round(pathLen(w2)); const all = route(trip.from, trip.shop, "walk"); trip.walkAll = all ? Math.round(pathLen(all)) : 0;
+  const out = w1.find((e) => !inBuilding(e.b.x, e.b.z) && !inBuilding((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2)); if (out) trip.from = out.b;   // the exit is under the station roof: the game starts at the first street corner in the open
   return true;
 }
 export const tripOk = tripSetup();
@@ -53,7 +55,7 @@ function busToStart() {   // put the bus on its line at the first stop, only whe
 }
 function getOff(x: number, z: number, then?: () => void) {
   const a = trip.rider || hero, n = nearSeg(x, z, 120, isWalk), node = n ? (Math.hypot(n.seg.a.x - x, n.seg.a.z - z) < Math.hypot(n.seg.b.x - x, n.seg.b.z - z) ? n.seg.a : n.seg.b) : nearestNode(x, z);
-  a.x = node.x; a.z = node.z; a.node = node; trip.rider = null; meTag.element.textContent = "ตัวเรา"; setView(state.car === trip.bus || state.view === "car" ? "follow" : state.view);   // setView shows the passenger again
+  a.x = node.x; a.z = node.z; a.node = node; trip.rider = null; meTag.element.textContent = "ตัวเรา"; setView(state.car === trip.bus || state.view === "car" ? "drone" : state.view);   // setView shows the passenger again
   if (then) then();
 }
 export function startTrip() {
@@ -61,7 +63,7 @@ export function startTrip() {
   if (trip.rider) getOff(trip.lx, trip.lz);
   setTour(false); state.car = null; hero.mode = "walk"; paintModes();
   hero.x = trip.from.x; hero.z = trip.from.z; hero.node = trip.from; hero.auto = true; trip.who = hero; trip.next = 1;
-  setPath(hero, route(trip.from, trip.board, "walk"), `ป้ายรถเมล์สาย ${BUS.ref}`); setView("follow"); state.settle = 0;
+  setPath(hero, route(trip.from, trip.board, "walk"), `ป้ายรถเมล์สาย ${BUS.ref}`); if (hero.path) hero.ang = Math.atan2(hero.path[0].ux, hero.path[0].uz); headingIs(hero.ang); setView("drone");
   trip.stage = "walk1"; tripSay(0); toast(`ออกจาก MRT หัวลำโพง เดิน ${trip.w1} ม. ไปป้ายรถเมล์สาย ${BUS.ref}`);
 }
 export function tripStep(simNow: number) {   // simNow: the model clock in milliseconds (main.ts keeps it)

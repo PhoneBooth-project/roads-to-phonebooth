@@ -73,7 +73,7 @@ export function goTo(x: number, z: number, name?: string) {
 }
 export function setTour(on: boolean) { state.tour = on; const b = $("#tour"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); if (on) { hero.auto = true; hero.node = nearestNode(hero.x, hero.z); if (!hero.path) tourNext(hero); } }
 
-// ---------- start: the hero at Nang Loeng market, a few streets from the bar; the others spread around the neighbourhood
+// ---------- start: the others spread around Nang Loeng market and MRT Hua Lamphong. The hero is placed at the market first; the opening trip (main.ts) moves it to Hua Lamphong
 {
   const used = new Set<Node>();
   for (const p of city.places) {
@@ -87,6 +87,7 @@ export function setTour(on: boolean) { state.tour = on; const b = $("#tour"); b.
   const s = (nearSeg(-6, -34, 120, (s) => isWalk(s) && s.road.n === "ถนนนครสวรรค์") || nearSeg(0, 0, 120, isWalk))!;   // the model always has a street to walk on near its middle
   const me = addActor(s.seg.a, "walk", 0); me.x = s.x + s.seg.uz * (s.seg.road.w / 2 + 1.3); me.z = s.z - s.seg.ux * (s.seg.road.w / 2 + 1.3);
   const close = walkNodes.filter((n) => Math.hypot(n.x - me.x, n.z - me.z) < 420), modes: Mode[] = ["walk", "bike", "walk", "run", "walk", "bike", "walk"];
-  for (let i = 1; i < (SMALL ? 10 : 17); i++) addActor(pick(close), modes[i % modes.length], i);
+  const mrt = city.transit?.stations?.find((p) => p.k === "subway" && p.n.includes("หัวลำโพง")), mrtSide = mrt ? walkNodes.filter((n) => Math.hypot(n.x - mrt.at[0], n.z - mrt.at[1]) < 260) : [];
+  for (let i = 1; i < (SMALL ? 10 : 17); i++) addActor(pick(i % 3 === 2 && mrtSide.length ? mrtSide : close), modes[i % modes.length], i);
   hero = me;
 }
