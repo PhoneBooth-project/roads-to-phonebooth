@@ -35,8 +35,9 @@ function tripSetup() {
   trip.bus = cars.find((c) => c.kind === KINDS.bus) || cars[0];
   const mrt = (TR.stations || []).find((s) => s.k === "subway" && s.n.includes("หัวลำโพง")), a = BUS.stops[0], b = BUS.stops[BUS.stops.length - 1], shop = city.places.find((p) => p.k === "ours");
   if (!mrt || !shop) return false;
-  const exit = (TR.exits || []).filter((x) => Math.hypot(x.at[0] - mrt.at[0], x.at[1] - mrt.at[1]) < 300).sort((p, q) => Math.hypot(p.at[0] - a.at[0], p.at[1] - a.at[1]) - Math.hypot(q.at[0] - a.at[0], q.at[1] - a.at[1]))[0] || mrt;   // the exit nearest the bus stop
   const walkNode = (at: Pt) => { const s = nearSeg(at[0], at[1], 120, isWalk); return s ? (Math.hypot(s.seg.a.x - at[0], s.seg.a.z - at[1]) < Math.hypot(s.seg.b.x - at[0], s.seg.b.z - at[1]) ? s.seg.a : s.seg.b) : nearestNode(at[0], at[1]); };
+  const stop = walkNode(a.at), far = (at: Pt) => { const p = route(walkNode(at), stop, "walk"); return p ? pathLen(p) : Infinity; };
+  const exit = (TR.exits || []).filter((x) => Math.hypot(x.at[0] - mrt.at[0], x.at[1] - mrt.at[1]) < 300).map((x) => ({ x, m: far(x.at) })).sort((p, q) => p.m - q.m)[0]?.x || mrt;   // the exit with the shortest walk to the stop, not the one nearest on the map: exit 2 is nearer but its way goes back through the tunnel
   Object.assign(trip, { from: walkNode(exit.at), board: walkNode(a.at), off: walkNode(b.at), shop: walkNode(shop.at), exit, a, b, shopName: shop.n });
   const w1 = route(trip.from, trip.board, "walk"), w2 = trip.off === trip.shop ? [] : route(trip.off, trip.shop, "walk");
   if (!w1 || !w2) return false;
