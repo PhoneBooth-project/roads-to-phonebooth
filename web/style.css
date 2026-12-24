@@ -145,3 +145,11 @@ footer li { margin: 3px 0; }
 .fine { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--grey); }
 .version { margin: 2px 0 0; font-size: 13px; color: var(--grey); }
 #canal h2, #trip + h2 { margin-top: 24px; }
+#bar { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+#bar img { width: 84px; height: 84px; flex: none; }
+#bar p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--grey); }
+#bar b { display: block; font-size: 16px; color: var(--ink, #14201a); }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.links a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1.5px solid var(--rule); border-radius: 12px; background: #fff; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
+.links a:hover { border-color: var(--green); background: var(--pale); }
+.links svg { color: var(--green); }

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/phone-booth-logo.png" width="200" alt="Phone Booth logo: a telephone handset in a round badge, est. 2026"></p>
+<p align="center"><img src="web/phone-booth-logo.png" width="200" alt="Phone Booth logo: a telephone handset in a round badge, est. 2026"></p>
 
 # roads-to-phonebooth
 
